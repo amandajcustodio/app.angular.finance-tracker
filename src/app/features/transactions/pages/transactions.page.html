@@ -1,0 +1,60 @@
+<app-page-header title="Movimentações" subtitle="Histórico efetivo das contas" />
+<section class="filters card">
+  <mat-form-field appearance="outline">
+    <mat-label>Banco</mat-label>
+    <mat-select [ngModel]="bankId()" (ngModelChange)="bankId.set($event)">
+      <mat-option value="all">Todos</mat-option>
+      @for (bank of banks(); track bank.id) {
+        <mat-option [value]="bank.id">{{ bank.name }}</mat-option>
+      }
+    </mat-select>
+  </mat-form-field>
+  <mat-form-field appearance="outline">
+    <mat-label>Tipo</mat-label>
+    <mat-select [ngModel]="type()" (ngModelChange)="type.set($event)">
+      <mat-option value="all">Todos</mat-option>
+      <mat-option value="income">Receita</mat-option>
+      <mat-option value="expense">Despesa</mat-option>
+    </mat-select>
+  </mat-form-field>
+  <mat-form-field appearance="outline">
+    <mat-label>De</mat-label>
+    <input matInput type="date" [ngModel]="start()" (ngModelChange)="start.set($event)" />
+  </mat-form-field>
+  <mat-form-field appearance="outline">
+    <mat-label>Até</mat-label>
+    <input matInput type="date" [ngModel]="end()" (ngModelChange)="end.set($event)" />
+  </mat-form-field>
+</section>
+@if (!filtered().length) {
+  <app-empty-state title="Nenhuma movimentação" message="Pagamentos e recebimentos geram o histórico automaticamente." />
+} @else {
+  <div class="table-wrap card">
+    <table>
+      <thead>
+        <tr>
+          <th>Data</th>
+          <th>Descrição</th>
+          <th>Banco</th>
+          <th>Tipo</th>
+          <th>Valor</th>
+          <th>Origem</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (view of filtered(); track view.transaction.id) {
+          <tr>
+            <td data-label="Data">{{ view.transaction.transaction_date | brDate }}</td>
+            <td data-label="Descrição">{{ view.transaction.description || view.relatedName }}</td>
+            <td data-label="Banco">{{ view.bank?.name }}</td>
+            <td data-label="Tipo">{{ view.sourceLabel }}</td>
+            <td data-label="Valor">
+              <app-money-display [value]="view.transaction.amount" [tone]="view.transaction.type" [signed]="true" />
+            </td>
+            <td data-label="Origem">{{ view.sourceLabel }}</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+}

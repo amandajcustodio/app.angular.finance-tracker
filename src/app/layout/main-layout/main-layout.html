@@ -1,0 +1,124 @@
+<div class="shell" [class.collapsed]="layout.sidebarCollapsed()">
+  @if (layout.mobileOpen()) {
+    <button class="backdrop" type="button" aria-label="Fechar menu" (click)="layout.closeMobile()"></button>
+  }
+  <aside class="sidebar" [class.open]="layout.mobileOpen()">
+    <div class="brand">
+      <span class="logo">F</span>
+      <div class="brand-text">
+        <strong>FinanceFlow</strong>
+        <small>Gestão pessoal</small>
+      </div>
+      <button class="icon-btn mobile-only" type="button" aria-label="Fechar menu" (click)="layout.closeMobile()">
+        <svg lucideX [size]="18"></svg>
+      </button>
+    </div>
+
+    <nav>
+      <a routerLink="/dashboard" routerLinkActive="active" (click)="layout.closeMobile()">
+        <svg lucideLayoutDashboard [size]="18"></svg>
+        <span>Dashboard</span>
+      </a>
+
+      <p class="group">Financeiro</p>
+      <a routerLink="/expenses" routerLinkActive="active" (click)="layout.closeMobile()">
+        <svg lucideReceipt [size]="18"></svg>
+        <span>Despesas</span>
+      </a>
+      <a routerLink="/incomes" routerLinkActive="active" (click)="layout.closeMobile()">
+        <svg lucideTrendingUp [size]="18"></svg>
+        <span>Receitas</span>
+      </a>
+      <a routerLink="/transactions" routerLinkActive="active" (click)="layout.closeMobile()">
+        <svg lucideArrowLeftRight [size]="18"></svg>
+        <span>Movimentações</span>
+      </a>
+
+      <p class="group">Contas</p>
+      <a routerLink="/banks" routerLinkActive="active" (click)="layout.closeMobile()">
+        <svg lucideLandmark [size]="18"></svg>
+        <span>Bancos</span>
+      </a>
+      <a routerLink="/credit-cards" routerLinkActive="active" (click)="layout.closeMobile()">
+        <svg lucideCreditCard [size]="18"></svg>
+        <span>Cartões</span>
+      </a>
+
+      <p class="group">Configurações</p>
+      <a routerLink="/categories" routerLinkActive="active" (click)="layout.closeMobile()">
+        <svg lucideTags [size]="18"></svg>
+        <span>Categorias</span>
+      </a>
+      <a routerLink="/integrations" routerLinkActive="active" (click)="layout.closeMobile()">
+        <svg lucideRefreshCw [size]="18"></svg>
+        <span>Integração bancária</span>
+      </a>
+    </nav>
+
+    <div class="user">
+      <button
+        type="button"
+        class="user-btn"
+        [matMenuTriggerFor]="userMenu"
+        [matTooltip]="layout.sidebarCollapsed() ? (auth.currentUser()?.name || '') : ''"
+      >
+        <span class="avatar">{{ auth.currentUser()?.name?.charAt(0) }}</span>
+        <span class="meta">
+          <strong>{{ auth.currentUser()?.name }}</strong>
+          <small>{{ auth.currentUser()?.email }}</small>
+        </span>
+      </button>
+      <mat-menu #userMenu="matMenu">
+        <a mat-menu-item routerLink="/profile" (click)="layout.closeMobile()">
+          <svg lucideUser [size]="16"></svg>
+          Perfil
+        </a>
+        <button mat-menu-item type="button" (click)="auth.logout()">
+          <svg lucideLogOut [size]="16"></svg>
+          Sair
+        </button>
+      </mat-menu>
+    </div>
+  </aside>
+
+  <div class="main">
+    <header class="topbar">
+      <button class="icon-btn desktop-only" type="button" aria-label="Recolher menu" matTooltip="Recolher menu" (click)="layout.toggleSidebar()">
+        <svg lucidePanelLeft [size]="18"></svg>
+      </button>
+      <button class="icon-btn mobile-only" type="button" aria-label="Abrir menu" (click)="layout.toggleMobile()">
+        <svg lucideMenu [size]="18"></svg>
+      </button>
+      <div class="spacer"></div>
+      <button class="avatar-btn" type="button" [matMenuTriggerFor]="userMenu" [attr.aria-label]="'Menu do usuário'">
+        <span class="avatar">{{ auth.currentUser()?.name?.charAt(0) }}</span>
+      </button>
+    </header>
+    <main class="content">
+      <router-outlet />
+    </main>
+  </div>
+
+  <nav class="bottom-nav" aria-label="Navegação principal">
+    <a routerLink="/dashboard" routerLinkActive="active">
+      <svg lucideLayoutDashboard [size]="22"></svg>
+      <span>Início</span>
+    </a>
+    <a routerLink="/expenses" routerLinkActive="active">
+      <svg lucideReceipt [size]="22"></svg>
+      <span>Despesas</span>
+    </a>
+    <a routerLink="/incomes" routerLinkActive="active">
+      <svg lucideTrendingUp [size]="22"></svg>
+      <span>Receitas</span>
+    </a>
+    <a routerLink="/transactions" routerLinkActive="active">
+      <svg lucideArrowLeftRight [size]="22"></svg>
+      <span>Extrato</span>
+    </a>
+    <button type="button" [class.active]="layout.mobileOpen()" (click)="layout.toggleMobile()">
+      <svg lucideMenu [size]="22"></svg>
+      <span>Mais</span>
+    </button>
+  </nav>
+</div>

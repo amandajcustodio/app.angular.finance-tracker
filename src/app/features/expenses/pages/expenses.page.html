@@ -1,0 +1,124 @@
+<app-page-header title="Despesas" subtitle="Gerencie seus gastos e pagamentos">
+  <a mat-flat-button routerLink="/expenses/new">+ Nova despesa</a>
+</app-page-header>
+
+@if (loading()) {
+  <app-skeleton />
+} @else {
+  <section class="filters card">
+    <app-search-input placeholder="Buscar por nome" [(value)]="search" />
+    <mat-form-field appearance="outline">
+      <mat-label>Categoria</mat-label>
+      <mat-select [ngModel]="categoryId()" (ngModelChange)="categoryId.set($event); page.set(1)">
+        <mat-option value="all">Todas</mat-option>
+        @for (category of categories(); track category.id) {
+          @if (category.type === 'expense') {
+            <mat-option [value]="category.id">{{ category.name }}</mat-option>
+          }
+        }
+      </mat-select>
+    </mat-form-field>
+    <mat-form-field appearance="outline">
+      <mat-label>Tipo</mat-label>
+      <mat-select [ngModel]="type()" (ngModelChange)="type.set($event); page.set(1)">
+        <mat-option value="all">Todos</mat-option>
+        <mat-option value="one_time">Única</mat-option>
+        <mat-option value="installment">Parcelada</mat-option>
+        <mat-option value="fixed">Fixa</mat-option>
+      </mat-select>
+    </mat-form-field>
+    <mat-form-field appearance="outline">
+      <mat-label>Cartão</mat-label>
+      <mat-select [ngModel]="cardId()" (ngModelChange)="cardId.set($event); page.set(1)">
+        <mat-option value="all">Todos</mat-option>
+        @for (card of cards(); track card.id) {
+          <mat-option [value]="card.id">{{ card.nickname }}</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+    <mat-form-field appearance="outline">
+      <mat-label>De</mat-label>
+      <input matInput type="date" [ngModel]="start()" (ngModelChange)="start.set($event); page.set(1)" />
+    </mat-form-field>
+    <mat-form-field appearance="outline">
+      <mat-label>Até</mat-label>
+      <input matInput type="date" [ngModel]="end()" (ngModelChange)="end.set($event); page.set(1)" />
+    </mat-form-field>
+    <button mat-button type="button" (click)="clearFilters()">Limpar filtros</button>
+  </section>
+
+  <div class="chips">
+    @for (chip of ['all', 'pending', 'paid', 'overdue', 'canceled']; track chip) {
+      <button type="button" class="chip" [class.active]="status() === chip" (click)="status.set($any(chip)); page.set(1)">
+        {{ chip === 'all' ? 'Todos' : chip === 'pending' ? 'Pendente' : chip === 'paid' ? 'Pago' : chip === 'overdue' ? 'Atrasado' : 'Cancelado' }}
+      </button>
+    }
+  </div>
+
+  @if (!filtered().length) {
+    <app-empty-state title="Nenhuma despesa encontrada" message="Cadastre sua primeira despesa para começar a acompanhar seus gastos.">
+      <a mat-flat-button routerLink="/expenses/new">+ Nova despesa</a>
+    </app-empty-state>
+  } @else {
+    <div class="table-wrap card">
+      <table>
+        <thead>
+          <tr>
+            <th></th>
+            <th>Nome</th>
+            <th>Categoria</th>
+            <th>Parcela</th>
+            <th>Vencimento</th>
+            <th>Valor</th>
+            <th>Cartão</th>
+            <th>Status</th>
+            <th>Ações</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (view of paged(); track view.installment.id) {
+            <tr [class.overdue]="view.overdue">
+              <td>
+                <mat-checkbox
+                  [checked]="view.installment.status === 'paid'"
+                  [disabled]="view.installment.status !== 'pending'"
+                  [aria-label]="'Marcar ' + view.expense.name + ' como paga'"
+                  (change)="onCheck(view, $event.checked)"
+                />
+              </td>
+              <td data-label="Nome">
+                <button class="link" type="button" (click)="open(view)">{{ view.expense.name }}</button>
+              </td>
+              <td data-label="Categoria">{{ view.category?.name || '—' }}</td>
+              <td data-label="Parcela">
+                <app-installment-badge [current]="view.installment.installment_number" [total]="view.expense.installment_count" />
+              </td>
+              <td data-label="Vencimento">{{ view.installment.due_date | brDate }}</td>
+              <td data-label="Valor"><app-money-display [value]="view.installment.amount" tone="expense" /></td>
+              <td data-label="Cartão">{{ view.creditCard?.nickname || '—' }}</td>
+              <td data-label="Status"><app-status-badge [label]="statusLabel(view)" [tone]="tone(view)" /></td>
+              <td data-label="Ações">
+                <button mat-button [matMenuTriggerFor]="menu" matTooltip="Ações" aria-label="Ações">⋯</button>
+                <mat-menu #menu="matMenu">
+                  <a mat-menu-item [routerLink]="['/expenses', view.expense.id]">Detalhes</a>
+                  <a mat-menu-item [routerLink]="['/expenses', view.expense.id, 'edit']">Editar</a>
+                  @if (view.installment.status === 'pending') {
+                    <button mat-menu-item type="button" (click)="cancel(view)">Cancelar parcela</button>
+                  }
+                  @if (view.installment.status === 'paid') {
+                    <button mat-menu-item type="button" (click)="revert(view)">Desfazer pagamento</button>
+                  }
+                </mat-menu>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+    <div class="pager">
+      <button mat-button type="button" [disabled]="page() === 1" (click)="prevPage()">Anterior</button>
+      <span>Página {{ page() }} de {{ totalPages() }}</span>
+      <button mat-button type="button" [disabled]="page() === totalPages()" (click)="nextPage()">Próxima</button>
+    </div>
+  }
+}
