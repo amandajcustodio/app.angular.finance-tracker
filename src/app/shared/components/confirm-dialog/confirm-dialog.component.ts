@@ -27,7 +27,7 @@ import { ConfirmDialogData } from './confirm-dialog.model';
   `,
   styles: `
     .message { margin: 0; color: var(--text-secondary); line-height: 1.5; }
-    .danger { background: var(--danger); color: #fff; }
+    .danger { background: var(--danger); color: var(--on-primary); }
   `,
 })
 export class ConfirmDialogComponent {

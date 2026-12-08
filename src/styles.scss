@@ -30,7 +30,53 @@ html {
   --warning: #b5893a;
   --radius: 14px;
   --shadow: 0 8px 24px rgba(28, 31, 29, 0.04);
+  --on-primary: #ffffff;
+  --pending-soft: #f4f1e8;
+  --pending: #8a6d1f;
+  --neutral-soft: #ececec;
+  --neutral: #6b6b6b;
+  --overdue-row: #fdf6f5;
+  --skeleton: #eeeeee;
+  --skeleton-shine: #f6f6f6;
+  --backdrop: rgba(17, 24, 20, 0.35);
 }
+
+/* ── Modo escuro: a classe .dark no <html> é aplicada pelo ThemeService ─────── */
+html.dark {
+  color-scheme: dark; /* o tema do Angular Material acompanha automaticamente */
+  --primary: #5cbf93;
+  --primary-soft: #1f3a2f;
+  --background: #121513;
+  --surface: #1b1f1d;
+  --surface-muted: #252a27;
+  --border: #2f3532;
+  --text-primary: #e6eae7;
+  --text-secondary: #9ba49f;
+  --success: #5cbf93;
+  --success-soft: #1f3a2f;
+  --danger: #e2908a;
+  --danger-soft: #3b2624;
+  --warning: #d9b062;
+  --shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+  --on-primary: #0f1f18;
+  --pending-soft: #3a331f;
+  --pending: #e0c174;
+  --neutral-soft: #2c302e;
+  --neutral: #a3aaa6;
+  --overdue-row: #2a1f1e;
+  --skeleton: #232825;
+  --skeleton-shine: #2e3431;
+  --backdrop: rgba(0, 0, 0, 0.55);
+  /* A paleta verde do Material fica neon no escuro: usa as cores do app. */
+  --mat-sys-primary: var(--primary);
+  --mat-sys-on-primary: var(--on-primary);
+  --mat-sys-primary-container: var(--primary-soft);
+  --mat-sys-on-primary-container: var(--text-primary);
+  --mat-sys-surface: var(--surface);
+  --mat-sys-surface-container: var(--surface-muted);
+  --mat-sys-surface-container-high: var(--surface-muted);
+}
+html.dark .card { border-color: var(--border); }
 
 html,
 body {
@@ -59,6 +105,7 @@ textarea {
 
 .card {
   background: var(--surface);
+  border: 1px solid transparent;
   border-radius: var(--radius);
   box-shadow: var(--shadow);
   padding: 1.15rem;

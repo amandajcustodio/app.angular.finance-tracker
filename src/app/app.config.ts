@@ -16,6 +16,7 @@ import { provideServiceWorker } from '@angular/service-worker';
 import { routes } from './app.routes';
 import { apiInterceptor } from './core/http/api.interceptor';
 import { AuthService } from './core/services/auth.service';
+import { ThemeService } from './core/services/theme.service';
 
 export const appConfig: ApplicationConfig = {
   providers: [
@@ -23,7 +24,10 @@ export const appConfig: ApplicationConfig = {
     provideZoneChangeDetection({ eventCoalescing: true }),
     provideRouter(routes, withInMemoryScrolling({ scrollPositionRestoration: 'top' })),
     provideHttpClient(withFetch(), withInterceptors([apiInterceptor])),
-    provideAppInitializer(() => inject(AuthService).restore()),
+    provideAppInitializer(() => {
+      inject(ThemeService); // aplica o tema e acompanha o do sistema
+      return inject(AuthService).restore();
+    }),
     provideAnimationsAsync(),
     provideNativeDateAdapter(),
     provideServiceWorker('ngsw-worker.js', {

@@ -15,7 +15,7 @@
 .chip.active { background: var(--primary-soft); color: var(--primary); border-color: transparent; }
 .link { background: none; border: 0; font-weight: 600; padding: 0; }
 .pager { display: flex; gap: 1rem; align-items: center; justify-content: flex-end; margin-top: 1rem; }
-.overdue { background: #fdf6f5; }
+.overdue { background: var(--overdue-row); }
 @media (max-width: 900px) {
   .filters { grid-template-columns: 1fr; }
 }

@@ -10,6 +10,7 @@ import { AuthService } from '../../core/services/auth.service';
 import { ToastService } from '../../core/services/toast.service';
 import { PASSWORD_RULES, strongPassword } from '../../core/utils/password.utils';
 import { PasswordToggleComponent } from '../../shared/components/password-toggle/password-toggle.component';
+import { ThemeToggleComponent } from '../../shared/components/theme-toggle/theme-toggle.component';
 
 @Component({
   selector: 'app-register-page',
@@ -22,6 +23,7 @@ import { PasswordToggleComponent } from '../../shared/components/password-toggle
     LucideCheck,
     LucideCircle,
     PasswordToggleComponent,
+    ThemeToggleComponent,
   ],
   templateUrl: './register.page.html',
   styleUrl: './login.page.scss',

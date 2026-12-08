@@ -90,6 +90,7 @@
         <svg lucideMenu [size]="18"></svg>
       </button>
       <div class="spacer"></div>
+      <app-theme-toggle />
       <button class="avatar-btn" type="button" [matMenuTriggerFor]="userMenu" [attr.aria-label]="'Menu do usuário'">
         <span class="avatar">{{ auth.currentUser()?.name?.charAt(0) }}</span>
       </button>
