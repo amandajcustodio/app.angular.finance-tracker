@@ -15,7 +15,13 @@ import { USER_STATUS_LABELS } from '../../../core/utils/labels';
 
 function strongPassword(control: AbstractControl): ValidationErrors | null {
   const v = String(control.value ?? '');
-  return v.length >= 10 && /[A-Za-z]/.test(v) && /\d/.test(v) ? null : { weak: true };
+  const strong =
+    v.length >= 8 &&
+    /\p{Lu}/u.test(v) &&
+    /\p{Ll}/u.test(v) &&
+    /\p{N}/u.test(v) &&
+    /[^\p{L}\p{N}\s]/u.test(v);
+  return strong ? null : { weak: true };
 }
 
 @Component({
