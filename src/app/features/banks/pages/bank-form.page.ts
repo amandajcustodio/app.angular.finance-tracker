@@ -14,16 +14,16 @@ import { DirtyComponent } from '../../../core/guards/unsaved-changes.guard';
   imports: [ReactiveFormsModule, RouterLink, MatButtonModule, MatFormFieldModule, MatInputModule, PageHeaderComponent],
   template: `
     <app-page-header title="Novo banco" [breadcrumbs]="[{ label: 'Bancos', path: '/banks' }, { label: 'Novo' }]" />
-    <form class="card form-grid" [formGroup]="form" (ngSubmit)="submit()">
-      <mat-form-field appearance="outline">
+    <form class="card form-card form-grid" [formGroup]="form" (ngSubmit)="submit()">
+      <mat-form-field>
         <mat-label>Nome</mat-label>
         <input matInput formControlName="name" />
       </mat-form-field>
-      <mat-form-field appearance="outline">
+      <mat-form-field>
         <mat-label>Saldo inicial</mat-label>
         <input matInput type="number" step="0.01" formControlName="initial_balance" />
       </mat-form-field>
-      <div class="actions span-2">
+      <div class="form-actions">
         <a mat-button routerLink="/banks">Cancelar</a>
         <button mat-flat-button type="submit" [disabled]="form.invalid || saving()">
           {{ saving() ? 'Salvando...' : 'Salvar banco' }}

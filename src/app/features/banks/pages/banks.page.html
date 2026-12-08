@@ -1,10 +1,10 @@
 <app-page-header title="Bancos" subtitle="Contas e saldos efetivos">
-  <a mat-flat-button routerLink="/banks/new">+ Novo banco</a>
+  <a mat-flat-button routerLink="/banks/new"><svg lucidePlus [size]="18"></svg>Novo banco</a>
 </app-page-header>
 
 <div class="card total">
   <span>Saldo total em contas</span>
-  <strong>{{ total() | brl }}</strong>
+  <strong class="num">{{ total() | brl }}</strong>
 </div>
 
 <div class="toggle">
@@ -13,24 +13,29 @@
 
 @if (!banks().length) {
   <app-empty-state title="Nenhum banco cadastrado" message="Cadastre uma conta para acompanhar o saldo.">
-    <a mat-flat-button routerLink="/banks/new">+ Novo banco</a>
+    <a mat-flat-button routerLink="/banks/new"><svg lucidePlus [size]="18"></svg>Novo banco</a>
   </app-empty-state>
 } @else {
   <div class="grid">
     @for (bank of banks(); track bank.id) {
-      <article class="card bank">
-        <button class="link" type="button" (click)="open(bank)">
-          <div class="row">
-            <h3>{{ bank.name }}</h3>
-            <app-status-badge [label]="bank.active ? 'Ativo' : 'Inativo'" [tone]="bank.active ? 'active' : 'inactive'" />
-          </div>
-        </button>
-        <p>Saldo atual</p>
-        <strong>{{ bank.current_balance | brl }}</strong>
-        <p class="muted">Saldo inicial {{ bank.initial_balance | brl }}</p>
-        <button mat-button type="button" (click)="toggle(bank)">
-          {{ bank.active ? 'Desativar' : 'Ativar' }}
-        </button>
+      <article class="card entity">
+        <div class="entity-head">
+          <h3><button class="link" type="button" (click)="open(bank)">{{ bank.name }}</button></h3>
+          <app-status-badge [label]="bank.active ? 'Ativo' : 'Inativo'" [tone]="bank.active ? 'active' : 'inactive'" />
+        </div>
+        <div class="entity-value">
+          <span>Saldo atual</span>
+          <strong class="num">{{ bank.current_balance | brl }}</strong>
+        </div>
+        <dl class="entity-details">
+          <div><dt>Saldo inicial</dt><dd class="num">{{ bank.initial_balance | brl }}</dd></div>
+        </dl>
+        <div class="entity-foot">
+          <button mat-button type="button" (click)="open(bank)">Detalhes</button>
+          <button mat-button type="button" (click)="toggle(bank)">
+            {{ bank.active ? 'Desativar' : 'Ativar' }}
+          </button>
+        </div>
       </article>
     }
   </div>

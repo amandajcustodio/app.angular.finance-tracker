@@ -8,7 +8,7 @@ import { BankService } from '../../../core/services/bank.service';
   selector: 'app-bank-select',
   imports: [ReactiveFormsModule, MatFormFieldModule, MatSelectModule],
   template: `
-    <mat-form-field appearance="outline" class="full">
+    <mat-form-field>
       <mat-label>{{ label() }}</mat-label>
       <mat-select [formControl]="control()" [required]="required()">
         @if (!required()) {

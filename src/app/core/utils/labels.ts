@@ -1,3 +1,10 @@
+import {
+  InvestmentIndexer,
+  InvestmentLiquidity,
+  InvestmentMovementType,
+  InvestmentRisk,
+  InvestmentType,
+} from '../models/investment.model';
 import { CategoryType } from '../models/category.model';
 import { ExpenseInstallmentStatus } from '../models/expense-installment.model';
 import { FinancialEntryType, FinancialFrequency } from '../models/financial.types';
@@ -78,3 +85,53 @@ export function maskedCardNumber(number: number | null): string {
   const last = lastFourDigits(number);
   return last ? `•••• ${last}` : '—';
 }
+
+export const INVESTMENT_TYPE_LABELS: Record<InvestmentType, string> = {
+  fixed_income: 'Renda fixa',
+  treasury: 'Tesouro Direto',
+  stocks: 'Ações e ETFs',
+  reits: 'FIIs',
+  funds: 'Fundos',
+  crypto: 'Cripto',
+  pension: 'Previdência',
+  savings: 'Poupança',
+  other: 'Outros',
+};
+
+/** Exemplos mostrados no formulário para ajudar a escolher o tipo. */
+export const INVESTMENT_TYPE_EXAMPLES: Record<InvestmentType, string> = {
+  fixed_income: 'CDB, LCI, LCA, debêntures',
+  treasury: 'Selic, IPCA+, Prefixado',
+  stocks: 'ações da bolsa, ETFs, BDRs',
+  reits: 'fundos imobiliários',
+  funds: 'multimercado, renda fixa, ações',
+  crypto: 'Bitcoin, Ethereum',
+  pension: 'PGBL, VGBL',
+  savings: 'caderneta de poupança',
+  other: 'qualquer outro',
+};
+
+export const INVESTMENT_INDEXER_LABELS: Record<InvestmentIndexer, string> = {
+  cdi: 'CDI',
+  selic: 'Selic',
+  ipca: 'IPCA +',
+  prefixed: 'Prefixado',
+};
+
+export const INVESTMENT_LIQUIDITY_LABELS: Record<InvestmentLiquidity, string> = {
+  daily: 'Diária',
+  d_plus: 'Em alguns dias (D+)',
+  at_maturity: 'Só no vencimento',
+};
+
+export const INVESTMENT_RISK_LABELS: Record<InvestmentRisk, string> = {
+  low: 'Baixo',
+  medium: 'Médio',
+  high: 'Alto',
+};
+
+export const INVESTMENT_MOVEMENT_LABELS: Record<InvestmentMovementType, string> = {
+  contribution: 'Aporte',
+  withdrawal: 'Resgate',
+  income: 'Proventos',
+};

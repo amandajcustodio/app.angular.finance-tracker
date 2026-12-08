@@ -30,6 +30,24 @@ import { CATEGORY_TYPE_LABELS } from '../../../core/utils/labels';
     StatusBadgeComponent,
   ],
   templateUrl: './categories.page.html',
+  styles: `
+    .category-form {
+      display: grid;
+      grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) auto;
+      gap: var(--space-3);
+      align-items: center;
+    }
+    .category-actions { display: flex; gap: var(--space-2); }
+    .split.even { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .list-item.editing { background: var(--primary-soft); margin: 0 calc(-1 * var(--space-3)); padding-inline: var(--space-3); border-radius: var(--radius-sm); }
+    @media (max-width: 900px) {
+      .split.even { grid-template-columns: minmax(0, 1fr); }
+    }
+    @media (max-width: 720px) {
+      .category-form { grid-template-columns: minmax(0, 1fr); }
+      .category-actions > * { flex: 1; }
+    }
+  `,
 })
 export class CategoriesPage {
   private readonly service = inject(CategoryService);
@@ -51,6 +69,11 @@ export class CategoriesPage {
   readonly incomeCats = computed(() =>
     this.service.categories().filter((item) => item.type === 'income' && (this.showInactive() || item.active)),
   );
+
+  cancelEdit(): void {
+    this.editingId.set(null);
+    this.form.reset({ name: '', type: 'expense' });
+  }
 
   edit(category: Category): void {
     this.editingId.set(category.id);

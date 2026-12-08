@@ -1,6 +1,7 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { FormsModule } from '@angular/forms';
+import { LucideEllipsis, LucidePlus } from '@lucide/angular';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCheckboxModule } from '@angular/material/checkbox';
 import { MatFormFieldModule } from '@angular/material/form-field';
@@ -43,6 +44,8 @@ import { SkeletonComponent } from '../../../shared/components/skeleton/skeleton.
     InstallmentBadgeComponent,
     BrDatePipe,
     SkeletonComponent,
+    LucideEllipsis,
+    LucidePlus,
   ],
   templateUrl: './incomes.page.html',
 })

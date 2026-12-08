@@ -17,20 +17,33 @@ import { BrlPipe } from '../../../core/utils/pipes';
     </article>
   `,
   styles: `
-    .stat { padding: 1.15rem 1.2rem; min-height: 132px; }
+    :host { display: block; min-width: 0; }
+    .stat { height: 100%; box-sizing: border-box; padding: var(--space-5); }
     .icon-wrap {
-      width: 36px; height: 36px; border-radius: 10px;
+      width: 36px; height: 36px; border-radius: var(--radius-sm);
       display: grid; place-items: center;
       background: var(--surface-muted);
-      margin-bottom: 0.85rem;
+      margin-bottom: var(--space-4);
       color: var(--text-secondary);
     }
     .tone-success .icon-wrap { background: var(--success-soft); color: var(--success); }
     .tone-danger .icon-wrap { background: var(--danger-soft); color: var(--danger); }
     .tone-primary .icon-wrap { background: var(--primary-soft); color: var(--primary); }
-    .label { margin: 0; color: var(--text-secondary); font-size: 0.85rem; }
-    .value { margin: 0.2rem 0 0; font-size: 1.45rem; font-weight: 650; letter-spacing: -0.03em; }
-    .hint { margin: 0.35rem 0 0; font-size: 0.8rem; color: var(--text-secondary); }
+    .label { margin: 0; color: var(--text-secondary); font-size: 0.875rem; font-weight: 500; }
+    .value {
+      margin: var(--space-1) 0 0;
+      font-size: 1.5rem; font-weight: 650; letter-spacing: -0.025em;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .hint { margin: var(--space-2) 0 0; font-size: 0.8125rem; color: var(--text-secondary); }
+    /* No celular os cards ficam empilhados: ícone ao lado para ocupar menos altura */
+    @media (max-width: 600px) {
+      .stat { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: var(--space-4); align-items: center; }
+      .icon-wrap { grid-row: 1 / span 3; margin: 0; width: 40px; height: 40px; }
+      .value { font-size: 1.3rem; margin: 0; }
+      .hint { margin-top: 2px; }
+    }
   `,
 })
 export class StatCardComponent {

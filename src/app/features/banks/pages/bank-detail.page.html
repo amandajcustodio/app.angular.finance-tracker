@@ -3,21 +3,22 @@
     [title]="'Banco ' + bank.name"
     [breadcrumbs]="[{ label: 'Bancos', path: '/banks' }, { label: bank.name }]"
   />
-  <section class="meta card">
+  <section class="card meta">
     <div><span>Saldo atual</span><strong>{{ bank.current_balance | brl }}</strong></div>
     <div><span>Saldo inicial</span><strong>{{ bank.initial_balance | brl }}</strong></div>
   </section>
-  <form class="card form-grid" [formGroup]="form" (ngSubmit)="saveName()">
-    <mat-form-field appearance="outline">
-      <mat-label>Nome</mat-label>
-      <input matInput formControlName="name" />
-    </mat-form-field>
-    <div class="actions">
+  <section class="card">
+    <h2>Dados da conta</h2>
+    <form class="inline-form" [formGroup]="form" (ngSubmit)="saveName()">
+      <mat-form-field>
+        <mat-label>Nome</mat-label>
+        <input matInput formControlName="name" />
+      </mat-form-field>
       <button mat-flat-button type="submit" [disabled]="form.invalid || saving()">
         {{ saving() ? 'Salvando...' : 'Salvar nome' }}
       </button>
-    </div>
-  </form>
+    </form>
+  </section>
   <section class="card">
     <h2>Movimentações recentes</h2>
     @if (!txs().length) {

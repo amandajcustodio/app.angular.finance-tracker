@@ -2,16 +2,16 @@
 @if (user(); as user) {
   <div class="sections">
     <section class="card">
-      <div class="row">
+      <div class="card-header">
         <h2>Dados pessoais</h2>
         <app-status-badge [label]="statusLabels[user.status]" [tone]="user.status" />
       </div>
-      <form [formGroup]="form" (ngSubmit)="save()">
-        <mat-form-field appearance="outline" class="full">
+      <form class="form-stack" [formGroup]="form" (ngSubmit)="save()">
+        <mat-form-field>
           <mat-label>Nome</mat-label>
           <input matInput formControlName="name" autocomplete="name" />
         </mat-form-field>
-        <mat-form-field appearance="outline" class="full">
+        <mat-form-field>
           <mat-label>E-mail</mat-label>
           <input matInput [value]="user.email" disabled />
         </mat-form-field>
@@ -45,13 +45,13 @@
       <p class="muted">Receba um resumo diário das contas que vencem hoje, amanhã e das que estão em atraso.</p>
       @switch (push.state()) {
         @case ('unsupported') {
-          <p class="muted">
+          <p class="muted note">
             Este navegador não suporta notificações. No celular, instale o app (menu do navegador →
             "Adicionar à tela inicial") ou use o APK.
           </p>
         }
         @case ('denied') {
-          <p class="muted">As notificações foram bloqueadas. Libere nas configurações do aparelho/navegador.</p>
+          <p class="muted note">As notificações foram bloqueadas. Libere nas configurações do aparelho/navegador.</p>
         }
         @case ('enabled') {
           <div class="row-actions">
@@ -75,13 +75,13 @@
 
     <section class="card">
       <h2>Alterar senha</h2>
-      <form [formGroup]="passwordForm" (ngSubmit)="changePassword()">
-        <mat-form-field appearance="outline" class="full">
+      <form class="form-stack" [formGroup]="passwordForm" (ngSubmit)="changePassword()">
+        <mat-form-field>
           <mat-label>Senha atual</mat-label>
           <input #currentPw matInput type="password" formControlName="current" autocomplete="current-password" />
           <app-password-toggle matSuffix [for]="currentPw" />
         </mat-form-field>
-        <mat-form-field appearance="outline" class="full">
+        <mat-form-field>
           <mat-label>Nova senha</mat-label>
           <input #nextPw matInput type="password" formControlName="next" autocomplete="new-password" />
           <app-password-toggle matSuffix [for]="nextPw" />
@@ -90,7 +90,7 @@
             <mat-error>{{ passwordHint }}</mat-error>
           }
         </mat-form-field>
-        <mat-form-field appearance="outline" class="full">
+        <mat-form-field>
           <mat-label>Confirmar nova senha</mat-label>
           <input #confirmPw matInput type="password" formControlName="confirm" autocomplete="new-password" />
           <app-password-toggle matSuffix [for]="confirmPw" />

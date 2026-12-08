@@ -1,22 +1,60 @@
+.period-field { width: 190px; }
+.date-field { width: 170px; }
+
 .stats {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 1rem;
-  margin-bottom: 1.25rem;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--space-4);
 }
+
 .charts {
   display: grid;
-  grid-template-columns: 1.2fr 0.8fr;
-  gap: 1rem;
-  margin-bottom: 1.25rem;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.75fr);
+  gap: var(--space-4);
 }
+.chart-card { display: flex; flex-direction: column; }
 .wide { grid-column: 1 / -1; }
-h2 { margin: 0 0 1rem; font-size: 1rem; }
-.muted { color: var(--text-secondary); }
-.overdue { background: var(--overdue-row); }
-@media (max-width: 1100px) {
-  .stats, .charts { grid-template-columns: 1fr 1fr; }
+
+.no-data {
+  flex: 1;
+  display: grid;
+  place-items: center;
+  min-height: 200px;
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: 0.9rem;
 }
-@media (max-width: 720px) {
-  .stats, .charts { grid-template-columns: 1fr; }
+
+.num { font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+@media (max-width: 1100px) {
+  .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .charts { grid-template-columns: minmax(0, 1fr); }
+}
+
+@media (max-width: 600px) {
+  .stats { grid-template-columns: minmax(0, 1fr); gap: var(--space-3); }
+  .period-field, .date-field { width: auto; }
+}
+
+/* Patrimônio e vencimentos de investimentos */
+.wealth { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); gap: var(--space-5); align-items: stretch; }
+.wealth.single { grid-template-columns: minmax(0, 1fr); }
+.worth { display: flex; flex-direction: column; gap: var(--space-2); }
+.worth .label { color: var(--text-secondary); font-size: 0.875rem; }
+.worth > strong { font-size: 1.75rem; font-weight: 650; letter-spacing: -0.02em; }
+.worth dl { display: grid; gap: var(--space-2); margin: var(--space-3) 0 0; padding-top: var(--space-3); border-top: 1px solid var(--border); font-size: 0.875rem; }
+.worth dl div { display: flex; justify-content: space-between; gap: var(--space-3); }
+.worth dt { color: var(--text-secondary); }
+.worth dd { margin: 0; font-weight: 500; text-align: right; }
+.worth dd small { display: block; font-size: 0.75rem; }
+.up { color: var(--success); }
+.down { color: var(--danger); }
+.see-all { font-size: 0.875rem; font-weight: 600; color: var(--primary); text-decoration: none; }
+.see-all:hover { text-decoration: underline; }
+a.mat { color: inherit; text-decoration: none; }
+a.mat:hover .name { color: var(--primary); }
+a.mat small { display: block; color: var(--text-secondary); font-size: 0.8125rem; }
+@media (max-width: 900px) {
+  .wealth { grid-template-columns: minmax(0, 1fr); }
 }

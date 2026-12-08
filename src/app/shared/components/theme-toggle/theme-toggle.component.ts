@@ -26,10 +26,10 @@ import { ThemeService } from '../../../core/services/theme.service';
     .theme-btn {
       display: grid;
       place-items: center;
-      width: 44px;
-      height: 44px;
+      width: 40px;
+      height: 40px;
       border: 0;
-      border-radius: 10px;
+      border-radius: var(--radius-sm);
       background: none;
       color: var(--text-secondary);
       cursor: pointer;

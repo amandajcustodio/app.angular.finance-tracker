@@ -1,5 +1,5 @@
 <app-page-header title="Despesas" subtitle="Gerencie seus gastos e pagamentos">
-  <a mat-flat-button routerLink="/expenses/new">+ Nova despesa</a>
+  <a mat-flat-button routerLink="/expenses/new"><svg lucidePlus [size]="18"></svg>Nova despesa</a>
 </app-page-header>
 
 @if (loading()) {
@@ -7,7 +7,7 @@
 } @else {
   <section class="filters card">
     <app-search-input placeholder="Buscar por nome" [(value)]="search" />
-    <mat-form-field appearance="outline">
+    <mat-form-field>
       <mat-label>Categoria</mat-label>
       <mat-select [ngModel]="categoryId()" (ngModelChange)="categoryId.set($event); page.set(1)">
         <mat-option value="all">Todas</mat-option>
@@ -18,7 +18,7 @@
         }
       </mat-select>
     </mat-form-field>
-    <mat-form-field appearance="outline">
+    <mat-form-field>
       <mat-label>Tipo</mat-label>
       <mat-select [ngModel]="type()" (ngModelChange)="type.set($event); page.set(1)">
         <mat-option value="all">Todos</mat-option>
@@ -27,7 +27,7 @@
         <mat-option value="fixed">Fixa</mat-option>
       </mat-select>
     </mat-form-field>
-    <mat-form-field appearance="outline">
+    <mat-form-field>
       <mat-label>Cartão</mat-label>
       <mat-select [ngModel]="cardId()" (ngModelChange)="cardId.set($event); page.set(1)">
         <mat-option value="all">Todos</mat-option>
@@ -36,11 +36,11 @@
         }
       </mat-select>
     </mat-form-field>
-    <mat-form-field appearance="outline">
+    <mat-form-field>
       <mat-label>De</mat-label>
       <input matInput type="date" [ngModel]="start()" (ngModelChange)="start.set($event); page.set(1)" />
     </mat-form-field>
-    <mat-form-field appearance="outline">
+    <mat-form-field>
       <mat-label>Até</mat-label>
       <input matInput type="date" [ngModel]="end()" (ngModelChange)="end.set($event); page.set(1)" />
     </mat-form-field>
@@ -57,14 +57,14 @@
 
   @if (!filtered().length) {
     <app-empty-state title="Nenhuma despesa encontrada" message="Cadastre sua primeira despesa para começar a acompanhar seus gastos.">
-      <a mat-flat-button routerLink="/expenses/new">+ Nova despesa</a>
+      <a mat-flat-button routerLink="/expenses/new"><svg lucidePlus [size]="18"></svg>Nova despesa</a>
     </app-empty-state>
   } @else {
     <div class="table-wrap card">
       <table>
         <thead>
           <tr>
-            <th></th>
+            <th><span class="sr-only">Pago</span></th>
             <th>Nome</th>
             <th>Categoria</th>
             <th>Parcela</th>
@@ -78,7 +78,7 @@
         <tbody>
           @for (view of paged(); track view.installment.id) {
             <tr [class.overdue]="view.overdue">
-              <td>
+              <td class="cell-check" data-label="Pago">
                 <mat-checkbox
                   [checked]="view.installment.status === 'paid'"
                   [disabled]="view.installment.status !== 'pending'"
@@ -97,8 +97,10 @@
               <td data-label="Valor"><app-money-display [value]="view.installment.amount" tone="expense" /></td>
               <td data-label="Cartão">{{ view.creditCard?.nickname || '—' }}</td>
               <td data-label="Status"><app-status-badge [label]="statusLabel(view)" [tone]="tone(view)" /></td>
-              <td data-label="Ações">
-                <button mat-button [matMenuTriggerFor]="menu" matTooltip="Ações" aria-label="Ações">⋯</button>
+              <td data-label="Ações" class="cell-actions">
+                <button mat-icon-button type="button" [matMenuTriggerFor]="menu" aria-label="Ações">
+                  <svg lucideEllipsis [size]="18"></svg>
+                </button>
                 <mat-menu #menu="matMenu">
                   <a mat-menu-item [routerLink]="['/expenses', view.expense.id]">Detalhes</a>
                   <a mat-menu-item [routerLink]="['/expenses', view.expense.id, 'edit']">Editar</a>

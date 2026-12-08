@@ -4,15 +4,17 @@
   }
   <aside class="sidebar" [class.open]="layout.mobileOpen()">
     <div class="brand">
-      <span class="logo">F</span>
-      <div class="brand-text">
-        <strong>FinanceFlow</strong>
+      <img class="logo light-only" src="brand/icon.svg" alt="" width="34" height="34" />
+      <img class="logo dark-only" src="brand/icon-dark.svg" alt="" width="34" height="34" />
+      <div class="brand-text" aria-label="Finance Tracker">
+        <span class="wordmark"><b>finance</b>tracker</span>
         <small>Gestão pessoal</small>
       </div>
       <button class="icon-btn mobile-only" type="button" aria-label="Fechar menu" (click)="layout.closeMobile()">
         <svg lucideX [size]="18"></svg>
       </button>
     </div>
+
 
     <nav>
       <a routerLink="/dashboard" routerLinkActive="active" (click)="layout.closeMobile()">
@@ -21,15 +23,19 @@
       </a>
 
       <p class="group">Financeiro</p>
-      <a routerLink="/expenses" routerLinkActive="active" (click)="layout.closeMobile()">
+      <a class="sec-expenses" routerLink="/expenses" routerLinkActive="active" (click)="layout.closeMobile()">
         <svg lucideReceipt [size]="18"></svg>
         <span>Despesas</span>
       </a>
-      <a routerLink="/incomes" routerLinkActive="active" (click)="layout.closeMobile()">
+      <a class="sec-incomes" routerLink="/incomes" routerLinkActive="active" (click)="layout.closeMobile()">
         <svg lucideTrendingUp [size]="18"></svg>
         <span>Receitas</span>
       </a>
-      <a routerLink="/transactions" routerLinkActive="active" (click)="layout.closeMobile()">
+      <a class="sec-investments" routerLink="/investments" routerLinkActive="active" (click)="layout.closeMobile()">
+        <svg lucideChartLine [size]="18"></svg>
+        <span>Investimentos</span>
+      </a>
+      <a class="sec-transactions" routerLink="/transactions" routerLinkActive="active" (click)="layout.closeMobile()">
         <svg lucideArrowLeftRight [size]="18"></svg>
         <span>Movimentações</span>
       </a>
@@ -63,7 +69,7 @@
         [matTooltip]="layout.sidebarCollapsed() ? (auth.currentUser()?.name || '') : ''"
       >
         <span class="avatar">{{ auth.currentUser()?.name?.charAt(0) }}</span>
-        <span class="meta">
+        <span class="user-meta">
           <strong>{{ auth.currentUser()?.name }}</strong>
           <small>{{ auth.currentUser()?.email }}</small>
         </span>
@@ -105,15 +111,15 @@
       <svg lucideLayoutDashboard [size]="22"></svg>
       <span>Início</span>
     </a>
-    <a routerLink="/expenses" routerLinkActive="active">
+    <a class="sec-expenses" routerLink="/expenses" routerLinkActive="active">
       <svg lucideReceipt [size]="22"></svg>
       <span>Despesas</span>
     </a>
-    <a routerLink="/incomes" routerLinkActive="active">
+    <a class="sec-incomes" routerLink="/incomes" routerLinkActive="active">
       <svg lucideTrendingUp [size]="22"></svg>
       <span>Receitas</span>
     </a>
-    <a routerLink="/transactions" routerLinkActive="active">
+    <a class="sec-transactions" routerLink="/transactions" routerLinkActive="active">
       <svg lucideArrowLeftRight [size]="22"></svg>
       <span>Extrato</span>
     </a>

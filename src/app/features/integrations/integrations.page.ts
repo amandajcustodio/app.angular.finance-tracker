@@ -35,19 +35,54 @@ const NONE = '__none__';
   ],
   templateUrl: './integrations.page.html',
   styles: `
-    .sections { display: grid; gap: 1rem; max-width: 820px; }
-    h2 { margin: 0 0 0.35rem; font-size: 1.05rem; }
-    ol { margin: 0.25rem 0 0; padding-left: 1.2rem; line-height: 1.6; color: var(--text-secondary); }
-    .status { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 0.75rem; margin-bottom: 1rem; }
-    .status span { display: block; color: var(--text-secondary); font-size: 0.8rem; }
+    .sections { display: grid; gap: var(--space-5); max-width: 820px; }
+    ol {
+      margin: 0 0 var(--space-6);
+      padding-left: var(--space-5);
+      display: grid;
+      gap: var(--space-2);
+      line-height: 1.55;
+      color: var(--text-secondary);
+      font-size: 0.9rem;
+    }
+    ol strong { color: var(--text-primary); font-weight: 600; }
+    .status {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: var(--space-4);
+      padding-bottom: var(--space-5);
+      margin-bottom: var(--space-5);
+      border-bottom: 1px solid var(--border);
+    }
+    .status span { display: block; color: var(--text-secondary); font-size: 0.8125rem; margin-bottom: var(--space-1); }
+    .status strong { font-weight: 600; }
     .warn { color: var(--danger); }
-    .account { display: grid; grid-template-columns: 1fr minmax(200px, 260px); gap: 0.75rem; align-items: center;
-      padding: 0.75rem 0; border-bottom: 1px solid var(--border); }
-    .account:last-child { border-bottom: 0; }
-    .account small { color: var(--text-secondary); display: block; }
-    .actions-row { display: flex; gap: 0.75rem; flex-wrap: wrap; align-items: center; }
-    .summary { margin-top: 0.75rem; color: var(--text-secondary); }
-    @media (max-width: 600px) { .account { grid-template-columns: 1fr; } }
+    p.warn {
+      margin: 0 0 var(--space-4);
+      padding: var(--space-3) var(--space-4);
+      background: var(--danger-soft);
+      border-radius: var(--radius-sm);
+      font-size: 0.875rem;
+    }
+    .account {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(200px, 260px);
+      gap: var(--space-3) var(--space-4);
+      align-items: center;
+      padding: var(--space-3) 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .account:last-of-type { border-bottom: 0; padding-bottom: 0; }
+    .account strong { font-weight: 600; }
+    .account small { color: var(--text-secondary); display: block; font-size: 0.8125rem; }
+    .actions-row { display: flex; gap: var(--space-3); flex-wrap: wrap; align-items: center; }
+    .summary { margin: var(--space-4) 0 0; color: var(--text-secondary); font-size: 0.875rem; }
+    .summary + .summary { margin-top: var(--space-1); }
+    @media (max-width: 720px) {
+      .sections { gap: var(--space-4); }
+      .account { grid-template-columns: minmax(0, 1fr); }
+      .actions-row > * { flex: 1 1 auto; }
+    }
   `,
 })
 export class IntegrationsPage implements OnInit {

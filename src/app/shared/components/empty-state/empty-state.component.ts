@@ -13,14 +13,23 @@ import { Component, input } from '@angular/core';
   `,
   styles: `
     .empty {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
       text-align: center;
-      padding: 3.5rem 1.5rem;
+      padding: var(--space-10) var(--space-6);
       background: var(--surface);
       border-radius: var(--radius);
-      border: 1px dashed var(--border);
+      border: 1px dashed var(--border-strong);
     }
-    h3 { margin: 0; font-size: 1.1rem; }
-    p { margin: 0.5rem 0 1.1rem; color: var(--text-secondary); }
+    :host-context(.card) .empty {
+      border: 0;
+      padding: var(--space-6) var(--space-4);
+      background: none;
+    }
+    h3 { margin: 0; font-size: 1rem; font-weight: 600; }
+    p { margin: var(--space-2) 0 0; max-width: 42ch; color: var(--text-secondary); font-size: 0.9rem; }
+    .slot:not(:empty) { margin-top: var(--space-5); }
   `,
 })
 export class EmptyStateComponent {

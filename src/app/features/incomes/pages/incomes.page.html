@@ -1,5 +1,5 @@
 <app-page-header title="Receitas" subtitle="Acompanhe entradas e recebimentos">
-  <a mat-flat-button routerLink="/incomes/new">+ Nova receita</a>
+  <a mat-flat-button routerLink="/incomes/new"><svg lucidePlus [size]="18"></svg>Nova receita</a>
 </app-page-header>
 
 @if (loading()) {
@@ -7,7 +7,7 @@
 } @else {
   <section class="filters card">
     <app-search-input placeholder="Buscar por nome" [(value)]="search" />
-    <mat-form-field appearance="outline">
+    <mat-form-field>
       <mat-label>Categoria</mat-label>
       <mat-select [ngModel]="categoryId()" (ngModelChange)="categoryId.set($event); page.set(1)">
         <mat-option value="all">Todas</mat-option>
@@ -18,7 +18,7 @@
         }
       </mat-select>
     </mat-form-field>
-    <mat-form-field appearance="outline">
+    <mat-form-field>
       <mat-label>Tipo</mat-label>
       <mat-select [ngModel]="type()" (ngModelChange)="type.set($event); page.set(1)">
         <mat-option value="all">Todos</mat-option>
@@ -37,14 +37,14 @@
   </div>
   @if (!filtered().length) {
     <app-empty-state title="Nenhuma receita encontrada" message="Cadastre sua primeira receita para acompanhar seus recebimentos.">
-      <a mat-flat-button routerLink="/incomes/new">+ Nova receita</a>
+      <a mat-flat-button routerLink="/incomes/new"><svg lucidePlus [size]="18"></svg>Nova receita</a>
     </app-empty-state>
   } @else {
     <div class="table-wrap card">
       <table>
         <thead>
           <tr>
-            <th></th>
+            <th><span class="sr-only">Recebido</span></th>
             <th>Nome</th>
             <th>Categoria</th>
             <th>Parcela</th>
@@ -56,8 +56,8 @@
         </thead>
         <tbody>
           @for (view of paged(); track view.installment.id) {
-            <tr>
-              <td>
+            <tr [class.overdue]="view.overdue">
+              <td class="cell-check" data-label="Recebido">
                 <mat-checkbox
                   [checked]="view.installment.status === 'received'"
                   [disabled]="view.installment.status !== 'pending'"
@@ -73,8 +73,10 @@
               <td data-label="Vencimento">{{ view.installment.due_date | brDate }}</td>
               <td data-label="Valor"><app-money-display [value]="view.installment.amount" tone="income" /></td>
               <td data-label="Status"><app-status-badge [label]="statusLabel(view)" [tone]="view.overdue ? 'overdue' : view.installment.status" /></td>
-              <td data-label="Ações">
-                <button mat-button [matMenuTriggerFor]="menu">⋯</button>
+              <td data-label="Ações" class="cell-actions">
+                <button mat-icon-button type="button" [matMenuTriggerFor]="menu" aria-label="Ações">
+                  <svg lucideEllipsis [size]="18"></svg>
+                </button>
                 <mat-menu #menu="matMenu">
                   <a mat-menu-item [routerLink]="['/incomes', view.income.id]">Detalhes</a>
                   <a mat-menu-item [routerLink]="['/incomes', view.income.id, 'edit']">Editar</a>

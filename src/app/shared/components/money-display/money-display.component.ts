@@ -8,6 +8,7 @@ import { BrlPipe } from '../../../core/utils/pipes';
     signed() ? prefix() : ''
   }}{{ value() | brl }}</span>`,
   styles: `
+    span { font-variant-numeric: tabular-nums; white-space: nowrap; }
     .income { color: var(--success); font-weight: 600; }
     .expense { color: var(--danger); font-weight: 600; }
   `,

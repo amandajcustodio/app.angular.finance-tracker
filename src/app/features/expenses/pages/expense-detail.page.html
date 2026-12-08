@@ -10,7 +10,7 @@
     }
   </app-page-header>
 
-  <section class="meta card">
+  <section class="card meta">
     <div><span>Valor</span><strong>{{ expense.total_amount | brl }}</strong></div>
     <div><span>Tipo</span><strong>{{ expense.type | entryTypeLabel }}</strong></div>
     <div><span>Parcelas</span><strong>{{ expense.installment_count }}</strong></div>
@@ -40,7 +40,7 @@
               >
                 <td data-label="#">{{ view.installment.installment_number }}/{{ expense.installment_count }}</td>
                 <td data-label="Vencimento">{{ view.installment.due_date | brDate }}</td>
-                <td data-label="Valor">{{ view.installment.amount | brl }}</td>
+                <td data-label="Valor" class="num">{{ view.installment.amount | brl }}</td>
                 <td data-label="Status"><app-status-badge [label]="statusLabel(view)" [tone]="view.overdue ? 'overdue' : view.installment.status" /></td>
               </tr>
             }
@@ -50,21 +50,21 @@
     </section>
 
     @if (selected(); as view) {
-      <section class="card">
+      <section class="card side-panel">
         <h2>Editar parcela {{ view.installment.installment_number }}</h2>
-        <form [formGroup]="form" class="stack" (ngSubmit)="saveInstallment()">
-          <mat-form-field appearance="outline">
+        <form [formGroup]="form" class="form-stack" (ngSubmit)="saveInstallment()">
+          <mat-form-field>
             <mat-label>Valor</mat-label>
             <input matInput type="number" step="0.01" formControlName="amount" />
           </mat-form-field>
-          <mat-form-field appearance="outline">
+          <mat-form-field>
             <mat-label>Vencimento</mat-label>
             <input matInput [matDatepicker]="picker" formControlName="due_date" />
             <mat-datepicker-toggle matIconSuffix [for]="picker" />
             <mat-datepicker #picker />
           </mat-form-field>
           <app-bank-select [control]="form.controls.bank_id" />
-          <mat-form-field appearance="outline">
+          <mat-form-field>
             <mat-label>Status</mat-label>
             <mat-select formControlName="status">
               <mat-option value="pending">Pendente</mat-option>
@@ -72,14 +72,14 @@
               <mat-option value="canceled">Cancelado</mat-option>
             </mat-select>
           </mat-form-field>
-          <p>Aplicar alteração em:</p>
-          <mat-radio-group formControlName="scope">
+          <p class="field-label" id="scope-label">Aplicar alteração em</p>
+          <mat-radio-group class="radio-stack" formControlName="scope" aria-labelledby="scope-label">
             <mat-radio-button value="current">Somente esta parcela</mat-radio-button>
             <mat-radio-button value="current_and_next">Esta e as próximas</mat-radio-button>
             <mat-radio-button value="current_and_previous">Esta e as anteriores</mat-radio-button>
             <mat-radio-button value="all">Todas as parcelas</mat-radio-button>
           </mat-radio-group>
-          <button mat-flat-button type="submit" [disabled]="form.invalid || saving()">
+          <button mat-flat-button type="submit" class="full" [disabled]="form.invalid || saving()">
             {{ saving() ? 'Salvando...' : 'Salvar parcela' }}
           </button>
         </form>

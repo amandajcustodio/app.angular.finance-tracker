@@ -1,3 +1,4 @@
+import { LucidePlus } from '@lucide/angular';
 import { Component, computed, inject, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { FormsModule } from '@angular/forms';
@@ -15,6 +16,7 @@ import { Bank } from '../../../core/models/bank.model';
 @Component({
   selector: 'app-banks-page',
   imports: [
+    LucidePlus,
     RouterLink,
     FormsModule,
     MatButtonModule,

@@ -1,0 +1,215 @@
+<app-page-header title="Investimentos" subtitle="Acompanhe sua carteira, metas e o rendimento de cada aplicação">
+  <div class="head-actions">
+    <a mat-stroked-button routerLink="/investments/simulator"><svg lucideCalculator [size]="16"></svg>Simulador</a>
+    <a mat-flat-button routerLink="/investments/new"><svg lucidePlus [size]="18"></svg>Novo investimento</a>
+  </div>
+</app-page-header>
+
+@if (!hasAny()) {
+  <app-empty-state
+    title="Nenhum investimento cadastrado"
+    message="Cadastre suas aplicações para acompanhar quanto você investiu e quanto elas renderam."
+  >
+    <a mat-flat-button routerLink="/investments/new"><svg lucidePlus [size]="18"></svg>Novo investimento</a>
+  </app-empty-state>
+} @else {
+  <section class="stats">
+    <app-stat-card label="Valor atual" [value]="summary().current" hint="Patrimônio investido hoje" tone="primary">
+      <svg lucidePiggyBank [size]="18"></svg>
+    </app-stat-card>
+    <app-stat-card label="Total aplicado" [value]="summary().invested" hint="Custo do que está investido" tone="neutral">
+      <svg lucideWallet [size]="18"></svg>
+    </app-stat-card>
+    <app-stat-card
+      label="Rendimento"
+      [value]="summary().profit"
+      [hint]="profitHint()"
+      [tone]="summary().profit < 0 ? 'danger' : 'success'"
+    >
+      <svg lucideTrendingUp [size]="18"></svg>
+    </app-stat-card>
+    <app-stat-card label="Proventos" [value]="summary().income" hint="Dividendos, juros e aluguéis" tone="neutral">
+      <svg lucideCoins [size]="18"></svg>
+    </app-stat-card>
+  </section>
+
+  @if (history().length > 1) {
+    <section class="card">
+      <h2>Evolução da carteira</h2>
+      <app-chart-block [config]="historyConfig()" />
+    </section>
+  }
+
+  @if (allocation().length) {
+    <section class="card alloc-card">
+      <div class="donut">
+        <app-chart-block [config]="donutConfig()" />
+      </div>
+      <div>
+        <div class="card-header">
+          <h2>Distribuição por tipo</h2>
+          <button mat-button type="button" (click)="openTargets()">
+            {{ hasTargets() ? 'Editar alocação ideal' : 'Definir alocação ideal' }}
+          </button>
+        </div>
+        <ul class="alloc">
+          @if (hasTargets()) {
+            <li class="head">
+              <span></span><span>Tipo</span><span>Valor</span><span class="pct">Atual</span><span class="gap">Ideal · rebalancear</span>
+            </li>
+          }
+          @for (slice of allocation(); track slice.type) {
+            <li>
+              <span class="dot" [style.background]="slice.color"></span>
+              <span>{{ slice.label }}</span>
+              <span class="num">{{ slice.value | brl }}</span>
+              <span class="pct">{{ slice.percent | number: '1.0-1' }}%</span>
+              @if (slice.target !== null && slice.gap !== null) {
+                @if (slice.gap > 1) {
+                  <span class="gap">{{ slice.target | number: '1.0-1' }}% · aportar <strong>{{ slice.gap | brl }}</strong></span>
+                } @else if (slice.gap < -1) {
+                  <span class="gap">{{ slice.target | number: '1.0-1' }}% · sobram <strong>{{ -slice.gap | brl }}</strong></span>
+                } @else {
+                  <span class="gap ok">{{ slice.target | number: '1.0-1' }}% · no alvo</span>
+                }
+              } @else if (hasTargets()) {
+                <span class="gap">sem alvo</span>
+              } @else {
+                <span></span>
+              }
+            </li>
+          }
+        </ul>
+      </div>
+    </section>
+  }
+
+  <section class="card">
+    <div class="card-header">
+      <h2>Metas</h2>
+      <button mat-button type="button" (click)="openGoal(null)"><svg lucidePlus [size]="16"></svg>Nova meta</button>
+    </div>
+    @if (!goals().length) {
+      <p class="goal-empty">
+        Crie metas como "Reserva de emergência" ou "Viagem" e vincule investimentos a elas para ver o progresso.
+      </p>
+    } @else {
+      <div class="goals">
+        @for (g of goals(); track g.goal.id) {
+          <button type="button" class="goal" (click)="openGoal(g.goal)">
+            <div class="goal-head">
+              {{ g.goal.name }}
+              <span>{{ g.percent | number: '1.0-0' }}%</span>
+            </div>
+            <div class="bar" role="progressbar" [attr.aria-valuenow]="g.percent" aria-valuemin="0" aria-valuemax="100">
+              <div [style.width.%]="g.percent"></div>
+            </div>
+            <small>
+              {{ g.current | brl }} de {{ g.goal.target_amount | brl }}
+              @if (g.goal.target_date) {
+                · até {{ g.goal.target_date | brDate }}
+              }
+            </small>
+            <small>
+              @if (g.missing <= 0) {
+                Meta atingida 🎉
+              } @else if (g.monthlyNeeded !== null) {
+                Aporte {{ g.monthlyNeeded | brl }}/mês para chegar no prazo
+              } @else if (!g.count) {
+                Nenhum investimento vinculado ainda
+              } @else {
+                Faltam {{ g.missing | brl }}
+              }
+            </small>
+          </button>
+        }
+      </div>
+    }
+  </section>
+
+  <div class="list-col">
+    <div class="toolbar">
+      <div class="chips">
+        <button type="button" class="chip" [class.active]="type() === 'all'" (click)="type.set('all')">Todos</button>
+        @for (t of types(); track t) {
+          <button type="button" class="chip" [class.active]="type() === t" (click)="type.set(t)">
+            {{ typeLabels[t] }}
+          </button>
+        }
+      </div>
+      <div class="toolbar-end">
+        @if (hasAutoQuote()) {
+          <button mat-stroked-button type="button" [disabled]="quoting()" (click)="refreshQuotes()">
+            <svg lucideRefreshCw [size]="16"></svg>{{ quoting() ? 'Atualizando...' : 'Atualizar cotações' }}
+          </button>
+        }
+        <mat-slide-toggle [ngModel]="showInactive()" (ngModelChange)="showInactive.set($event)">
+          Mostrar encerrados
+        </mat-slide-toggle>
+      </div>
+    </div>
+
+    @if (!views().length) {
+      <app-empty-state title="Nada por aqui" message="Nenhum investimento corresponde ao filtro escolhido." />
+    } @else {
+      <div class="table-wrap card">
+        <table>
+          <thead>
+            <tr>
+              <th>Investimento</th>
+              <th>Instituição</th>
+              <th>Aplicado</th>
+              <th>Valor atual</th>
+              <th>Rendimento</th>
+              <th>Vencimento</th>
+              <th><span class="sr-only">Ações</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (view of views(); track view.item.id) {
+              <tr [class.inactive]="!view.item.active">
+                <td data-label="Investimento" class="name-cell">
+                  <span>
+                    <button class="link" type="button" (click)="open(view)">{{ view.item.name }}</button>
+                    <span class="type">{{ typeLabels[view.item.type] }}{{ view.rate ? ' · ' + view.rate : '' }}</span>
+                  </span>
+                </td>
+                <td data-label="Instituição">{{ view.institution }}</td>
+                <td data-label="Aplicado" class="num">{{ view.item.invested_amount | brl }}</td>
+                <td data-label="Valor atual" class="num"><strong>{{ view.item.current_value | brl }}</strong></td>
+                <td data-label="Rendimento" class="num">
+                  <span class="profit" [class.up]="view.profit > 0" [class.down]="view.profit < 0">
+                    {{ view.profit > 0 ? '+' : '' }}{{ view.profit | brl }}
+                    <small>{{ view.profitPercent > 0 ? '+' : '' }}{{ view.profitPercent | number: '1.0-2' }}%</small>
+                  </span>
+                </td>
+                <td data-label="Vencimento">
+                  @if (!view.item.active) {
+                    <app-status-badge label="Encerrado" tone="inactive" />
+                  } @else {
+                    {{ view.item.maturity_date ? (view.item.maturity_date | brDate) : '—' }}
+                  }
+                </td>
+                <td data-label="Ações" class="cell-actions">
+                  <button mat-icon-button type="button" [matMenuTriggerFor]="menu" aria-label="Ações">
+                    <svg lucideEllipsis [size]="18"></svg>
+                  </button>
+                  <mat-menu #menu="matMenu">
+                    <button mat-menu-item type="button" (click)="open(view)">Ver detalhes e movimentos</button>
+                    @if (view.item.active) {
+                      <button mat-menu-item type="button" (click)="updateValue(view)">Atualizar valor</button>
+                    }
+                    <button mat-menu-item type="button" (click)="edit(view)">Editar</button>
+                    <button mat-menu-item type="button" (click)="toggle(view)">
+                      {{ view.item.active ? 'Encerrar' : 'Reativar' }}
+                    </button>
+                  </mat-menu>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  </div>
+}

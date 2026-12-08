@@ -9,7 +9,7 @@ import { CategoryService } from '../../../core/services/category.service';
   selector: 'app-category-select',
   imports: [ReactiveFormsModule, MatFormFieldModule, MatSelectModule],
   template: `
-    <mat-form-field appearance="outline" class="full">
+    <mat-form-field>
       <mat-label>{{ label() }}</mat-label>
       <mat-select [formControl]="control()" required>
         @for (category of categories(); track category.id) {
