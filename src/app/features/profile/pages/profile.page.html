@@ -64,9 +64,9 @@
         <mat-form-field appearance="outline" class="full">
           <mat-label>Nova senha</mat-label>
           <input matInput type="password" formControlName="next" autocomplete="new-password" />
-          <mat-hint>Mínimo de 10 caracteres, com letras e números.</mat-hint>
+          <mat-hint>Mínimo de 8 caracteres, com letra maiúscula, minúscula, número e símbolo.</mat-hint>
           @if (passwordForm.controls.next.touched && passwordForm.controls.next.invalid) {
-            <mat-error>Mínimo de 10 caracteres, com letras e números.</mat-error>
+            <mat-error>Mínimo de 8 caracteres, com letra maiúscula, minúscula, número e símbolo.</mat-error>
           }
         </mat-form-field>
         <mat-form-field appearance="outline" class="full">
