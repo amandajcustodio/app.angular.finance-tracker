@@ -30,11 +30,15 @@ import { PasswordToggleComponent } from '../../../shared/components/password-tog
   ],
   templateUrl: './profile.page.html',
   styles: `
-    .sections { display: grid; gap: 1rem; max-width: 720px; }
-    h2 { margin: 0 0 0.25rem; font-size: 1.05rem; }
-    p.muted { margin: 0 0 1rem; }
-    .row-actions { display: flex; gap: 0.75rem; flex-wrap: wrap; }
-    .danger { border: 1px solid var(--danger-soft); }
+    .sections { display: grid; gap: var(--space-5); max-width: 720px; }
+    .note { margin: 0; font-size: 0.9rem; }
+    .row-actions { display: flex; gap: var(--space-3); flex-wrap: wrap; }
+    .card.danger { border-color: color-mix(in srgb, var(--danger) 35%, var(--border)); }
+    .card.danger h2 { color: var(--danger); }
+    @media (max-width: 720px) {
+      .sections { gap: var(--space-4); }
+      .row-actions > * { flex: 1 1 auto; }
+    }
   `,
 })
 export class ProfilePage implements OnInit {

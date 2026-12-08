@@ -6,7 +6,7 @@ import { RouterLink } from '@angular/router';
   imports: [RouterLink],
   template: `
     <header class="page-header">
-      <div>
+      <div class="heading">
         @if (breadcrumbs().length) {
           <nav class="crumbs" aria-label="Breadcrumb">
             @for (item of breadcrumbs(); track item.label; let last = $last) {
@@ -33,30 +33,45 @@ import { RouterLink } from '@angular/router';
     .page-header {
       display: flex;
       justify-content: space-between;
-      align-items: flex-start;
-      gap: 1.25rem;
-      margin-bottom: 1.75rem;
+      align-items: flex-end;
+      gap: var(--space-4) var(--space-6);
       flex-wrap: wrap;
+      padding-bottom: var(--space-1);
     }
+    .heading { min-width: 0; }
     h1 {
       margin: 0;
-      font-size: 1.75rem;
+      font-size: 1.625rem;
       font-weight: 650;
-      letter-spacing: -0.03em;
+      letter-spacing: -0.025em;
     }
     p {
-      margin: 0.35rem 0 0;
+      margin: var(--space-1) 0 0;
       color: var(--text-secondary);
+      font-size: 0.9375rem;
     }
     .crumbs {
       display: flex;
-      gap: 0.4rem;
-      font-size: 0.8rem;
+      flex-wrap: wrap;
+      gap: var(--space-2);
+      font-size: 0.8125rem;
       color: var(--text-secondary);
-      margin-bottom: 0.45rem;
+      margin-bottom: var(--space-2);
     }
     .crumbs a { color: var(--text-secondary); }
-    .actions { display: flex; gap: 0.75rem; align-items: center; }
+    .crumbs a:hover { color: var(--primary); text-decoration: underline; }
+    .actions {
+      display: flex;
+      gap: var(--space-3);
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    .actions:empty { display: none; }
+    @media (max-width: 600px) {
+      h1 { font-size: 1.375rem; }
+      .actions { width: 100%; }
+      .actions > ::ng-deep * { flex: 1 1 140px; }
+    }
   `,
 })
 export class PageHeaderComponent {

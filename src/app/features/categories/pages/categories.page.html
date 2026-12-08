@@ -1,45 +1,56 @@
 <app-page-header title="Categorias" subtitle="Organize despesas e receitas" />
-<section class="card form-grid">
-  <form [formGroup]="form" (ngSubmit)="submit()" class="form-grid span-2">
-    <mat-form-field appearance="outline">
+
+<section class="card">
+  <h2>{{ editingId() ? 'Editar categoria' : 'Nova categoria' }}</h2>
+  <form class="category-form" [formGroup]="form" (ngSubmit)="submit()">
+    <mat-form-field>
       <mat-label>Nome</mat-label>
       <input matInput formControlName="name" />
     </mat-form-field>
-    <mat-form-field appearance="outline">
+    <mat-form-field>
       <mat-label>Tipo</mat-label>
       <mat-select formControlName="type">
         <mat-option value="expense">Despesa</mat-option>
         <mat-option value="income">Receita</mat-option>
       </mat-select>
     </mat-form-field>
-    <div class="actions">
+    <div class="category-actions">
+      @if (editingId()) {
+        <button mat-button type="button" (click)="cancelEdit()">Cancelar</button>
+      }
       <button mat-flat-button type="submit" [disabled]="form.invalid || saving()">
         {{ saving() ? 'Salvando...' : editingId() ? 'Salvar categoria' : 'Criar categoria' }}
       </button>
     </div>
   </form>
 </section>
+
 <div class="toggle">
   <mat-slide-toggle [ngModel]="showInactive()" (ngModelChange)="showInactive.set($event)">Mostrar inativos</mat-slide-toggle>
 </div>
-<div class="split">
+
+<div class="split even">
   <section class="card">
     <h2>Despesas</h2>
     @if (!expenseCats().length) {
       <app-empty-state title="Nenhuma categoria de despesa" message="Crie categorias para classificar seus gastos." />
     } @else {
-      @for (category of expenseCats(); track category.id) {
-        <div class="row">
-          <div>
-            <strong>{{ category.name }}</strong>
-            <app-status-badge [label]="category.active ? 'Ativo' : 'Inativo'" [tone]="category.active ? 'active' : 'inactive'" />
+      <div class="list">
+        @for (category of expenseCats(); track category.id) {
+          <div class="list-item" [class.editing]="editingId() === category.id">
+            <span class="name">
+              {{ category.name }}
+              @if (!category.active) {
+                <app-status-badge label="Inativo" tone="inactive" />
+              }
+            </span>
+            <span class="item-actions">
+              <button mat-button type="button" (click)="edit(category)">Editar</button>
+              <button mat-button type="button" (click)="toggle(category)">{{ category.active ? 'Desativar' : 'Ativar' }}</button>
+            </span>
           </div>
-          <div>
-            <button mat-button type="button" (click)="edit(category)">Editar</button>
-            <button mat-button type="button" (click)="toggle(category)">{{ category.active ? 'Desativar' : 'Ativar' }}</button>
-          </div>
-        </div>
-      }
+        }
+      </div>
     }
   </section>
   <section class="card">
@@ -47,18 +58,22 @@
     @if (!incomeCats().length) {
       <app-empty-state title="Nenhuma categoria de receita" message="Crie categorias para classificar seus recebimentos." />
     } @else {
-      @for (category of incomeCats(); track category.id) {
-        <div class="row">
-          <div>
-            <strong>{{ category.name }}</strong>
-            <app-status-badge [label]="category.active ? 'Ativo' : 'Inativo'" [tone]="category.active ? 'active' : 'inactive'" />
+      <div class="list">
+        @for (category of incomeCats(); track category.id) {
+          <div class="list-item" [class.editing]="editingId() === category.id">
+            <span class="name">
+              {{ category.name }}
+              @if (!category.active) {
+                <app-status-badge label="Inativo" tone="inactive" />
+              }
+            </span>
+            <span class="item-actions">
+              <button mat-button type="button" (click)="edit(category)">Editar</button>
+              <button mat-button type="button" (click)="toggle(category)">{{ category.active ? 'Desativar' : 'Ativar' }}</button>
+            </span>
           </div>
-          <div>
-            <button mat-button type="button" (click)="edit(category)">Editar</button>
-            <button mat-button type="button" (click)="toggle(category)">{{ category.active ? 'Desativar' : 'Ativar' }}</button>
-          </div>
-        </div>
-      }
+        }
+      </div>
     }
   </section>
 </div>

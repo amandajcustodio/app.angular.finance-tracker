@@ -58,7 +58,7 @@ export class RegisterPage {
     this.auth.register(name, email, password).subscribe({
       next: () => {
         this.loading.set(false);
-        this.toast.success('Conta criada. Bem-vinda(o) ao FinanceFlow!');
+        this.toast.success('Conta criada. Bem-vinda(o) ao Finance Tracker!');
         void this.router.navigate(['/dashboard']);
       },
       error: (err: Error) => {

@@ -10,6 +10,11 @@ const EMPTY: AppState = {
   incomes: [],
   income_installments: [],
   bank_transactions: [],
+  investments: [],
+  investment_movements: [],
+  investment_valuations: [],
+  investment_goals: [],
+  investment_targets: [],
 };
 
 interface Keyed {
@@ -45,6 +50,11 @@ export class AppStore {
   readonly incomes = computed(() => this.stateSignal().incomes);
   readonly incomeInstallments = computed(() => this.stateSignal().income_installments);
   readonly bankTransactions = computed(() => this.stateSignal().bank_transactions);
+  readonly investments = computed(() => this.stateSignal().investments);
+  readonly investmentMovements = computed(() => this.stateSignal().investment_movements);
+  readonly investmentValuations = computed(() => this.stateSignal().investment_valuations);
+  readonly investmentGoals = computed(() => this.stateSignal().investment_goals);
+  readonly investmentTargets = computed(() => this.stateSignal().investment_targets);
 
   setState(state: AppState): void {
     this.stateSignal.set({ ...EMPTY, ...state });
@@ -55,6 +65,7 @@ export class AppStore {
   apply(changes: StateChanges): void {
     this.stateSignal.update((s) => {
       const removed = new Set(changes.removed_transaction_ids ?? []);
+      const removedMovements = new Set(changes.removed_investment_movement_ids ?? []);
       return {
         banks: upsert(s.banks, changes.banks),
         categories: upsert(s.categories, changes.categories),
@@ -66,6 +77,13 @@ export class AppStore {
         bank_transactions: upsert(s.bank_transactions, changes.bank_transactions).filter(
           (t) => !removed.has(t.id),
         ),
+        investments: upsert(s.investments, changes.investments),
+        investment_movements: upsert(s.investment_movements, changes.investment_movements).filter(
+          (m) => !removedMovements.has(m.id),
+        ),
+        investment_valuations: upsert(s.investment_valuations, changes.investment_valuations),
+        investment_goals: upsert(s.investment_goals, changes.investment_goals),
+        investment_targets: changes.investment_targets ?? s.investment_targets,
       };
     });
   }

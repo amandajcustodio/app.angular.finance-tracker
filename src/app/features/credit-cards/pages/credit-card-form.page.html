@@ -2,35 +2,35 @@
   [title]="id ? 'Editar cartão' : 'Novo cartão'"
   [breadcrumbs]="[{ label: 'Cartões', path: '/credit-cards' }, { label: id ? 'Editar' : 'Novo' }]"
 />
-<form class="card form-grid" [formGroup]="form" (ngSubmit)="submit()">
-  <mat-form-field appearance="outline">
+<form class="card form-card form-grid" [formGroup]="form" (ngSubmit)="submit()">
+  <mat-form-field>
     <mat-label>Apelido</mat-label>
     <input matInput formControlName="nickname" />
   </mat-form-field>
-  <mat-form-field appearance="outline">
+  <mat-form-field>
     <mat-label>Número</mat-label>
     <input matInput type="number" formControlName="number" />
   </mat-form-field>
-  <mat-form-field appearance="outline">
+  <mat-form-field>
     <mat-label>Limite</mat-label>
     <input matInput type="number" step="0.01" formControlName="limit" />
   </mat-form-field>
   <app-bank-select [control]="form.controls.bank_id" />
-  <mat-form-field appearance="outline">
+  <mat-form-field>
     <mat-label>Dia de fechamento</mat-label>
     <input matInput type="number" formControlName="closing_day" />
     @if (form.controls.closing_day.invalid && form.controls.closing_day.touched) {
       <mat-error>Informe um dia entre 1 e 31.</mat-error>
     }
   </mat-form-field>
-  <mat-form-field appearance="outline">
+  <mat-form-field>
     <mat-label>Dia de vencimento</mat-label>
     <input matInput type="number" formControlName="due_day" />
     @if (form.controls.due_day.invalid && form.controls.due_day.touched) {
       <mat-error>Informe um dia entre 1 e 31.</mat-error>
     }
   </mat-form-field>
-  <div class="actions span-2">
+  <div class="form-actions">
     <a mat-button routerLink="/credit-cards">Cancelar</a>
     <button mat-flat-button type="submit" [disabled]="form.invalid || saving()">
       {{ saving() ? 'Salvando...' : 'Salvar cartão' }}

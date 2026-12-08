@@ -29,9 +29,9 @@ import { LucideEye, LucideEyeOff } from '@lucide/angular';
     .toggle-btn {
       display: grid;
       place-items: center;
-      width: 40px;
-      height: 40px;
-      margin-right: 4px;
+      width: 36px;
+      height: 36px;
+      margin-right: var(--space-1);
       border: 0;
       border-radius: 50%;
       background: none;

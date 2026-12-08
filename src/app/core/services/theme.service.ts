@@ -4,7 +4,7 @@ import { STORAGE_KEYS } from '../constants/app.constants';
 
 export type ThemePreference = 'light' | 'dark' | 'system';
 
-const META_COLORS = { light: '#2f7d5c', dark: '#1b1f1d' } as const;
+const META_COLORS = { light: '#0E2A23', dark: '#1b1f1d' } as const;
 
 /**
  * Tema claro/escuro. A preferência fica no localStorage (só preferência de interface).

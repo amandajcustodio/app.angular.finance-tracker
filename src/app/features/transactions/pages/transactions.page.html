@@ -1,6 +1,6 @@
 <app-page-header title="Movimentações" subtitle="Histórico efetivo das contas" />
 <section class="filters card">
-  <mat-form-field appearance="outline">
+  <mat-form-field>
     <mat-label>Banco</mat-label>
     <mat-select [ngModel]="bankId()" (ngModelChange)="bankId.set($event)">
       <mat-option value="all">Todos</mat-option>
@@ -9,7 +9,7 @@
       }
     </mat-select>
   </mat-form-field>
-  <mat-form-field appearance="outline">
+  <mat-form-field>
     <mat-label>Tipo</mat-label>
     <mat-select [ngModel]="type()" (ngModelChange)="type.set($event)">
       <mat-option value="all">Todos</mat-option>
@@ -17,11 +17,11 @@
       <mat-option value="expense">Despesa</mat-option>
     </mat-select>
   </mat-form-field>
-  <mat-form-field appearance="outline">
+  <mat-form-field>
     <mat-label>De</mat-label>
     <input matInput type="date" [ngModel]="start()" (ngModelChange)="start.set($event)" />
   </mat-form-field>
-  <mat-form-field appearance="outline">
+  <mat-form-field>
     <mat-label>Até</mat-label>
     <input matInput type="date" [ngModel]="end()" (ngModelChange)="end.set($event)" />
   </mat-form-field>

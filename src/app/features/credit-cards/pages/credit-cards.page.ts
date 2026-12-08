@@ -1,3 +1,4 @@
+import { LucidePlus } from '@lucide/angular';
 import { Component, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { FormsModule } from '@angular/forms';
@@ -17,6 +18,7 @@ import { CreditCard } from '../../../core/models/credit-card.model';
 @Component({
   selector: 'app-credit-cards-page',
   imports: [
+    LucidePlus,
     RouterLink,
     FormsModule,
     MatButtonModule,

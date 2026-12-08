@@ -37,8 +37,8 @@ export interface SettleDialogResult {
     <mat-dialog-content>
       <p class="sub">{{ data.subtitle }}</p>
       <p class="amount">{{ formatCurrency(data.amount) }}</p>
-      <form [formGroup]="form" class="stack">
-        <mat-form-field appearance="outline" class="full">
+      <form [formGroup]="form" class="form-stack">
+        <mat-form-field>
           <mat-label>Data</mat-label>
           <input matInput [matDatepicker]="picker" formControlName="date" />
           <mat-datepicker-toggle matIconSuffix [for]="picker" />
@@ -55,9 +55,13 @@ export interface SettleDialogResult {
     </mat-dialog-actions>
   `,
   styles: `
-    .sub { margin: 0 0 0.35rem; color: var(--text-secondary); }
-    .amount { font-size: 1.4rem; font-weight: 650; margin: 0 0 1rem; }
-    .stack { display: grid; gap: 0.25rem; }
+    .sub { margin: 0; color: var(--text-secondary); }
+    .amount {
+      font-size: 1.5rem; font-weight: 650; letter-spacing: -0.02em;
+      margin: var(--space-1) 0 var(--space-5);
+      font-variant-numeric: tabular-nums;
+    }
+    form { min-width: min(360px, 100%); padding-top: var(--space-1); }
   `,
 })
 export class SettleDialogComponent {

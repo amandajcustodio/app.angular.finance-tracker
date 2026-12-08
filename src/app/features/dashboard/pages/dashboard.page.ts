@@ -1,5 +1,6 @@
 import { Component, computed, effect, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { RouterLink } from '@angular/router';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatSelectModule } from '@angular/material/select';
 import { MatInputModule } from '@angular/material/input';
@@ -15,6 +16,10 @@ import {
   PERIOD_LABELS,
   PeriodPreset,
 } from '../../../core/services/dashboard.service';
+import { InvestmentService } from '../../../core/services/investment.service';
+import { ThemeService } from '../../../core/services/theme.service';
+import { daysBetween } from '../../../core/utils/investment.utils';
+import { todayIsoDate } from '../../../core/utils/date.utils';
 import { PageHeaderComponent } from '../../../shared/components/page-header/page-header.component';
 import { StatCardComponent } from '../../../shared/components/stat-card/stat-card.component';
 import { StatusBadgeComponent } from '../../../shared/components/status-badge/status-badge.component';
@@ -23,10 +28,15 @@ import { ChartBlockComponent } from '../../../shared/components/chart-block/char
 import { BrDatePipe, BrlPipe } from '../../../core/utils/pipes';
 import { expenseStatusLabel, INCOME_STATUS_LABELS } from '../../../core/utils/labels';
 
+/** Lê uma cor do tema atual (variáveis CSS em styles.scss). */
+const cssVar = (name: string, fallback: string) =>
+  getComputedStyle(document.documentElement).getPropertyValue(name).trim() || fallback;
+
 @Component({
   selector: 'app-dashboard-page',
   imports: [
     FormsModule,
+    RouterLink,
     MatFormFieldModule,
     MatSelectModule,
     MatInputModule,
@@ -49,6 +59,19 @@ export class DashboardPage {
   readonly dashboard = inject(DashboardService);
   readonly presets = Object.entries(PERIOD_LABELS) as [PeriodPreset, string][];
   readonly chartTick = signal(0);
+  private readonly theme = inject(ThemeService);
+  private readonly investments = inject(InvestmentService);
+  readonly hasInvestments = computed(() => this.investments.active().length > 0);
+  readonly invested = this.investments.summary;
+  /** Patrimônio = saldo das contas + valor atual dos investimentos. */
+  readonly netWorth = computed(() => this.dashboard.currentBalance() + this.invested().current);
+  readonly maturities = computed(() => {
+    const today = todayIsoDate();
+    return this.investments
+      .upcomingMaturities(60)
+      .slice(0, 5)
+      .map((item) => ({ item, days: daysBetween(today, item.maturity_date!) }));
+  });
 
   constructor() {
     effect(() => {
@@ -61,14 +84,15 @@ export class DashboardPage {
 
   readonly barConfig = computed<ChartConfiguration>(() => {
     this.chartTick();
+    this.theme.isDark();
     const series = this.dashboard.monthlySeries();
     return {
       type: 'bar',
       data: {
         labels: series.map((item) => item.label),
         datasets: [
-          { label: 'Receitas', data: series.map((item) => item.income), backgroundColor: '#3d8b6e' },
-          { label: 'Despesas', data: series.map((item) => item.expense), backgroundColor: '#c97878' },
+          { label: 'Receitas', data: series.map((item) => item.income), backgroundColor: cssVar('--c-incomes', '#2f7d5c') },
+          { label: 'Despesas', data: series.map((item) => item.expense), backgroundColor: cssVar('--c-expenses', '#b5473f') },
         ],
       },
       options: { responsive: true, plugins: { legend: { position: 'bottom' } } },
@@ -82,7 +106,7 @@ export class DashboardPage {
       type: 'doughnut',
       data: {
         labels: data.map((item) => item.label),
-        datasets: [{ data: data.map((item) => item.value), backgroundColor: ['#3d8b6e', '#c97878', '#8aa37a', '#d4a373', '#6b8cae', '#b0a3d4', '#9aa58e'] }],
+        datasets: [{ data: data.map((item) => item.value), backgroundColor: ['#c0574f', '#d4a373', '#6b8cae', '#8aa37a', '#b0a3d4', '#c97878', '#9aa58e'] }],
       },
       options: { responsive: true, plugins: { legend: { position: 'bottom' } } },
     };
@@ -90,7 +114,9 @@ export class DashboardPage {
 
   readonly lineConfig = computed<ChartConfiguration>(() => {
     this.chartTick();
+    this.theme.isDark();
     const data = this.dashboard.balanceFlow();
+    const color = cssVar('--primary', '#4a5059');
     return {
       type: 'line',
       data: {
@@ -99,8 +125,8 @@ export class DashboardPage {
           {
             label: 'Saldo',
             data: data.map((item) => item.value),
-            borderColor: '#3d8b6e',
-            backgroundColor: 'rgba(61,139,110,0.12)',
+            borderColor: color,
+            backgroundColor: color + '1f',
             fill: true,
             tension: 0.35,
           },

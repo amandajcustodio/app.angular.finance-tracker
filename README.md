@@ -1,8 +1,8 @@
-# FinanceFlow
+# Finance Tracker
 
-Frontend Angular do sistema de gerenciamento financeiro pessoal **FinanceFlow**.
+Frontend Angular do sistema de gerenciamento financeiro pessoal **Finance Tracker**.
 
-Frontend do FinanceFlow. Os dados vêm da API em `../api.nodejs.finance-tracker` (proxy `/api` em dev via `proxy.conf.json`; em produção via rewrite no `vercel.json`). Também roda como PWA e como APK Android (Capacitor). Veja `../DEPLOY.md` para publicar.
+Frontend do Finance Tracker. Os dados vêm da API em `../api.nodejs.finance-tracker` (proxy `/api` em dev via `proxy.conf.json`; em produção via rewrite no `vercel.json`). Também roda como PWA e como APK Android (Capacitor). Veja `../DEPLOY.md` para publicar.
 
 ## Requisitos
 

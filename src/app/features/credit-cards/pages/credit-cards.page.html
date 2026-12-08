@@ -1,26 +1,34 @@
 <app-page-header title="Cartões" subtitle="Limites, fechamento e vencimento">
-  <a mat-flat-button routerLink="/credit-cards/new">+ Novo cartão</a>
+  <a mat-flat-button routerLink="/credit-cards/new"><svg lucidePlus [size]="18"></svg>Novo cartão</a>
 </app-page-header>
 <div class="toggle">
   <mat-slide-toggle [ngModel]="showInactive()" (ngModelChange)="showInactive.set($event)">Mostrar inativos</mat-slide-toggle>
 </div>
 @if (!cards().length) {
   <app-empty-state title="Nenhum cartão cadastrado" message="Cadastre um cartão para associar despesas.">
-    <a mat-flat-button routerLink="/credit-cards/new">+ Novo cartão</a>
+    <a mat-flat-button routerLink="/credit-cards/new"><svg lucidePlus [size]="18"></svg>Novo cartão</a>
   </app-empty-state>
 } @else {
   <div class="grid">
     @for (card of cards(); track card.id) {
-      <article class="card bank">
-        <div class="row">
-          <h3>{{ card.nickname }}</h3>
+      <article class="card entity">
+        <div class="entity-head">
+          <div>
+            <h3>{{ card.nickname }}</h3>
+            <span class="sub num">{{ mask(card.number) }}</span>
+          </div>
           <app-status-badge [label]="card.active ? 'Ativo' : 'Inativo'" [tone]="card.active ? 'active' : 'inactive'" />
         </div>
-        <p>{{ mask(card.number) }}</p>
-        <p>Limite {{ card.limit === null ? '—' : (card.limit | brl) }}</p>
-        <p>Banco {{ bankName(card.bank_id) }}</p>
-        <p>Fecha dia {{ card.closing_day || '—' }} · Vence dia {{ card.due_day || '—' }}</p>
-        <div class="row">
+        <div class="entity-value">
+          <span>Limite</span>
+          <strong class="num">{{ card.limit === null ? '—' : (card.limit | brl) }}</strong>
+        </div>
+        <dl class="entity-details">
+          <div><dt>Banco</dt><dd>{{ bankName(card.bank_id) }}</dd></div>
+          <div><dt>Fechamento</dt><dd>{{ card.closing_day ? 'Dia ' + card.closing_day : '—' }}</dd></div>
+          <div><dt>Vencimento</dt><dd>{{ card.due_day ? 'Dia ' + card.due_day : '—' }}</dd></div>
+        </dl>
+        <div class="entity-foot">
           <a mat-button [routerLink]="['/credit-cards', card.id]">Editar</a>
           <button mat-button type="button" (click)="toggle(card)">{{ card.active ? 'Desativar' : 'Ativar' }}</button>
         </div>

@@ -2,13 +2,13 @@
   [title]="isEdit ? 'Editar receita' : 'Nova receita'"
   [breadcrumbs]="[{ label: 'Receitas', path: '/incomes' }, { label: isEdit ? 'Editar' : 'Nova' }]"
 />
-<form class="card form-grid" [formGroup]="form" (ngSubmit)="submit()">
-  <mat-form-field appearance="outline">
+<form class="card form-card form-grid" [formGroup]="form" (ngSubmit)="submit()">
+  <mat-form-field>
     <mat-label>Nome</mat-label>
     <input matInput formControlName="name" />
   </mat-form-field>
   <app-category-select [control]="form.controls.category_id" type="income" />
-  <mat-form-field appearance="outline">
+  <mat-form-field>
     <mat-label>Tipo</mat-label>
     <mat-select formControlName="type">
       <mat-option value="one_time">Única</mat-option>
@@ -16,12 +16,12 @@
       <mat-option value="fixed">Fixa</mat-option>
     </mat-select>
   </mat-form-field>
-  <mat-form-field appearance="outline">
+  <mat-form-field>
     <mat-label>Valor</mat-label>
     <input matInput type="number" step="0.01" formControlName="total_amount" />
   </mat-form-field>
   @if (!isEdit) {
-    <mat-form-field appearance="outline">
+    <mat-form-field>
       <mat-label>Primeiro vencimento</mat-label>
       <input matInput [matDatepicker]="picker" formControlName="first_due_date" />
       <mat-datepicker-toggle matIconSuffix [for]="picker" />
@@ -29,13 +29,13 @@
     </mat-form-field>
   }
   @if (showInstallments()) {
-    <mat-form-field appearance="outline">
+    <mat-form-field>
       <mat-label>Número de parcelas</mat-label>
       <input matInput type="number" formControlName="installment_count" />
     </mat-form-field>
   }
   @if (showFrequency()) {
-    <mat-form-field appearance="outline">
+    <mat-form-field>
       <mat-label>Periodicidade</mat-label>
       <mat-select formControlName="frequency">
         <mat-option value="monthly">Mensal</mat-option>
@@ -46,11 +46,11 @@
       </mat-select>
     </mat-form-field>
   }
-  <mat-form-field appearance="outline" class="span-2">
+  <mat-form-field class="span-2">
     <mat-label>Observações</mat-label>
     <textarea matInput rows="3" formControlName="notes"></textarea>
   </mat-form-field>
-  <div class="actions span-2">
+  <div class="form-actions">
     <a mat-button routerLink="/incomes">Cancelar</a>
     <button mat-flat-button type="submit" [disabled]="form.invalid || saving()">
       {{ saving() ? 'Salvando...' : isEdit ? 'Salvar alterações' : 'Salvar receita' }}

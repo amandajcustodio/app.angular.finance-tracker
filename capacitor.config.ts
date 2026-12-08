@@ -10,7 +10,7 @@ const APP_URL = process.env['CAP_SERVER_URL'] ?? 'https://SUBSTITUA-PELA-URL-DO-
 
 const config: CapacitorConfig = {
   appId: 'br.com.financeflow.app',
-  appName: 'FinanceFlow',
+  appName: 'Finance Tracker',
   webDir: 'dist/financeflow/browser',
   server: {
     url: APP_URL,
