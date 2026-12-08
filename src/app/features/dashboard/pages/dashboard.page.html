@@ -1,0 +1,94 @@
+<app-page-header title="Dashboard" subtitle="Visão geral do seu fluxo financeiro">
+    <mat-form-field appearance="outline">
+      <mat-label>Período</mat-label>
+      <mat-select [ngModel]="dashboard.preset()" (ngModelChange)="dashboard.preset.set($event)">
+        @for (preset of presets; track preset[0]) {
+          <mat-option [value]="preset[0]">{{ preset[1] }}</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+    @if (dashboard.preset() === 'custom') {
+      <mat-form-field appearance="outline">
+        <mat-label>Início</mat-label>
+        <input matInput type="date" [ngModel]="dashboard.customRange()?.start" (ngModelChange)="onCustomStart($event)" />
+      </mat-form-field>
+      <mat-form-field appearance="outline">
+        <mat-label>Fim</mat-label>
+        <input matInput type="date" [ngModel]="dashboard.customRange()?.end" (ngModelChange)="onCustomEnd($event)" />
+      </mat-form-field>
+    }
+</app-page-header>
+
+<section class="stats">
+  <app-stat-card label="Saldo atual" [value]="dashboard.currentBalance()" hint="Somatório das contas ativas" tone="primary">
+    <svg lucideWallet [size]="18"></svg>
+  </app-stat-card>
+  <app-stat-card label="Receitas previstas" [value]="dashboard.pendingIncome()" hint="Pendentes no período" tone="success">
+    <svg lucideTrendingUp [size]="18"></svg>
+  </app-stat-card>
+  <app-stat-card label="Despesas previstas" [value]="dashboard.pendingExpenses()" hint="Pendentes no período" tone="danger">
+    <svg lucideTrendingDown [size]="18"></svg>
+  </app-stat-card>
+  <app-stat-card label="Saldo previsto" [value]="dashboard.projectedBalance()" hint="Saldo + receitas − despesas pendentes">
+    <svg lucidePiggyBank [size]="18"></svg>
+  </app-stat-card>
+</section>
+
+<section class="charts">
+  <article class="card">
+    <h2>Receitas x despesas</h2>
+    @if (dashboard.monthlySeries().length) {
+      <app-chart-block [config]="barConfig()" />
+    } @else {
+      <p class="muted">Sem dados no período.</p>
+    }
+  </article>
+  <article class="card">
+    <h2>Despesas por categoria</h2>
+    @if (dashboard.expensesByCategory().length) {
+      <app-chart-block [config]="donutConfig()" />
+    } @else {
+      <p class="muted">Sem despesas no período.</p>
+    }
+  </article>
+  <article class="card wide">
+    <h2>Fluxo do saldo</h2>
+    <app-chart-block [config]="lineConfig()" />
+  </article>
+</section>
+
+<section class="card">
+  <h2>Próximos vencimentos</h2>
+  @if (!dashboard.upcoming().length) {
+    <app-empty-state title="Nenhum vencimento próximo" message="Quando houver parcelas pendentes, elas aparecerão aqui." />
+  } @else {
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Nome</th>
+            <th>Categoria</th>
+            <th>Parcela</th>
+            <th>Vencimento</th>
+            <th>Valor</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (item of dashboard.upcoming(); track item.id) {
+            <tr [class.overdue]="item.overdue">
+              <td data-label="Nome">{{ item.name }}</td>
+              <td data-label="Categoria">{{ item.categoryName }}</td>
+              <td data-label="Parcela">{{ item.installmentLabel }}</td>
+              <td data-label="Vencimento">{{ item.due_date | brDate }}</td>
+              <td data-label="Valor">{{ item.amount | brl }}</td>
+              <td data-label="Status">
+                <app-status-badge [label]="statusLabel(item)" [tone]="item.overdue ? 'overdue' : item.status" />
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+</section>

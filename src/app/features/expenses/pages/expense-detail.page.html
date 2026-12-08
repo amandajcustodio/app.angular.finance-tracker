@@ -1,0 +1,89 @@
+@if (expense(); as expense) {
+  <app-page-header
+    [title]="expense.name"
+    [subtitle]="'Despesa ' + (expense.type | entryTypeLabel)"
+    [breadcrumbs]="[{ label: 'Despesas', path: '/expenses' }, { label: expense.name }]"
+  >
+    <a mat-stroked-button [routerLink]="['/expenses', expense.id, 'edit']">Editar despesa</a>
+    @if (expense.active) {
+      <button mat-button type="button" class="danger-btn" (click)="remove()">Excluir</button>
+    }
+  </app-page-header>
+
+  <section class="meta card">
+    <div><span>Valor</span><strong>{{ expense.total_amount | brl }}</strong></div>
+    <div><span>Tipo</span><strong>{{ expense.type | entryTypeLabel }}</strong></div>
+    <div><span>Parcelas</span><strong>{{ expense.installment_count }}</strong></div>
+    <div><span>Periodicidade</span><strong>{{ expense.frequency | frequencyLabel }}</strong></div>
+  </section>
+
+  <div class="split">
+    <section class="card">
+      <h2>Parcelas</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Vencimento</th>
+              <th>Valor</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (view of views(); track view.installment.id) {
+              <tr
+                [class.active]="selectedId() === view.installment.id"
+                tabindex="0"
+                (click)="select(view)"
+                (keydown.enter)="select(view)"
+              >
+                <td data-label="#">{{ view.installment.installment_number }}/{{ expense.installment_count }}</td>
+                <td data-label="Vencimento">{{ view.installment.due_date | brDate }}</td>
+                <td data-label="Valor">{{ view.installment.amount | brl }}</td>
+                <td data-label="Status"><app-status-badge [label]="statusLabel(view)" [tone]="view.overdue ? 'overdue' : view.installment.status" /></td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    @if (selected(); as view) {
+      <section class="card">
+        <h2>Editar parcela {{ view.installment.installment_number }}</h2>
+        <form [formGroup]="form" class="stack" (ngSubmit)="saveInstallment()">
+          <mat-form-field appearance="outline">
+            <mat-label>Valor</mat-label>
+            <input matInput type="number" step="0.01" formControlName="amount" />
+          </mat-form-field>
+          <mat-form-field appearance="outline">
+            <mat-label>Vencimento</mat-label>
+            <input matInput [matDatepicker]="picker" formControlName="due_date" />
+            <mat-datepicker-toggle matIconSuffix [for]="picker" />
+            <mat-datepicker #picker />
+          </mat-form-field>
+          <app-bank-select [control]="form.controls.bank_id" />
+          <mat-form-field appearance="outline">
+            <mat-label>Status</mat-label>
+            <mat-select formControlName="status">
+              <mat-option value="pending">Pendente</mat-option>
+              <mat-option value="paid">Pago</mat-option>
+              <mat-option value="canceled">Cancelado</mat-option>
+            </mat-select>
+          </mat-form-field>
+          <p>Aplicar alteração em:</p>
+          <mat-radio-group formControlName="scope">
+            <mat-radio-button value="current">Somente esta parcela</mat-radio-button>
+            <mat-radio-button value="current_and_next">Esta e as próximas</mat-radio-button>
+            <mat-radio-button value="current_and_previous">Esta e as anteriores</mat-radio-button>
+            <mat-radio-button value="all">Todas as parcelas</mat-radio-button>
+          </mat-radio-group>
+          <button mat-flat-button type="submit" [disabled]="form.invalid || saving()">
+            {{ saving() ? 'Salvando...' : 'Salvar parcela' }}
+          </button>
+        </form>
+      </section>
+    }
+  </div>
+}

@@ -1,0 +1,56 @@
+@if (bank(); as bank) {
+  <app-page-header
+    [title]="'Banco ' + bank.name"
+    [breadcrumbs]="[{ label: 'Bancos', path: '/banks' }, { label: bank.name }]"
+  />
+  <section class="meta card">
+    <div><span>Saldo atual</span><strong>{{ bank.current_balance | brl }}</strong></div>
+    <div><span>Saldo inicial</span><strong>{{ bank.initial_balance | brl }}</strong></div>
+  </section>
+  <form class="card form-grid" [formGroup]="form" (ngSubmit)="saveName()">
+    <mat-form-field appearance="outline">
+      <mat-label>Nome</mat-label>
+      <input matInput formControlName="name" />
+    </mat-form-field>
+    <div class="actions">
+      <button mat-flat-button type="submit" [disabled]="form.invalid || saving()">
+        {{ saving() ? 'Salvando...' : 'Salvar nome' }}
+      </button>
+    </div>
+  </form>
+  <section class="card">
+    <h2>Movimentações recentes</h2>
+    @if (!txs().length) {
+      <app-empty-state title="Nenhuma movimentação" message="Pagamentos e recebimentos desta conta aparecerão aqui." />
+    } @else {
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Data</th>
+              <th>Descrição</th>
+              <th>Tipo</th>
+              <th>Valor</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (view of txs(); track view.transaction.id) {
+              <tr>
+                <td data-label="Data">{{ view.transaction.transaction_date | brDate }}</td>
+                <td data-label="Descrição">{{ view.transaction.description || view.relatedName }}</td>
+                <td data-label="Tipo">{{ view.sourceLabel }}</td>
+                <td data-label="Valor">
+                  <app-money-display
+                    [value]="view.transaction.amount"
+                    [tone]="view.transaction.type"
+                    [signed]="true"
+                  />
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  </section>
+}

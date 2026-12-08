@@ -1,0 +1,37 @@
+<app-page-header title="Bancos" subtitle="Contas e saldos efetivos">
+  <a mat-flat-button routerLink="/banks/new">+ Novo banco</a>
+</app-page-header>
+
+<div class="card total">
+  <span>Saldo total em contas</span>
+  <strong>{{ total() | brl }}</strong>
+</div>
+
+<div class="toggle">
+  <mat-slide-toggle [ngModel]="showInactive()" (ngModelChange)="showInactive.set($event)">Mostrar inativos</mat-slide-toggle>
+</div>
+
+@if (!banks().length) {
+  <app-empty-state title="Nenhum banco cadastrado" message="Cadastre uma conta para acompanhar o saldo.">
+    <a mat-flat-button routerLink="/banks/new">+ Novo banco</a>
+  </app-empty-state>
+} @else {
+  <div class="grid">
+    @for (bank of banks(); track bank.id) {
+      <article class="card bank">
+        <button class="link" type="button" (click)="open(bank)">
+          <div class="row">
+            <h3>{{ bank.name }}</h3>
+            <app-status-badge [label]="bank.active ? 'Ativo' : 'Inativo'" [tone]="bank.active ? 'active' : 'inactive'" />
+          </div>
+        </button>
+        <p>Saldo atual</p>
+        <strong>{{ bank.current_balance | brl }}</strong>
+        <p class="muted">Saldo inicial {{ bank.initial_balance | brl }}</p>
+        <button mat-button type="button" (click)="toggle(bank)">
+          {{ bank.active ? 'Desativar' : 'Ativar' }}
+        </button>
+      </article>
+    }
+  </div>
+}

@@ -1,0 +1,30 @@
+<app-page-header title="Cartões" subtitle="Limites, fechamento e vencimento">
+  <a mat-flat-button routerLink="/credit-cards/new">+ Novo cartão</a>
+</app-page-header>
+<div class="toggle">
+  <mat-slide-toggle [ngModel]="showInactive()" (ngModelChange)="showInactive.set($event)">Mostrar inativos</mat-slide-toggle>
+</div>
+@if (!cards().length) {
+  <app-empty-state title="Nenhum cartão cadastrado" message="Cadastre um cartão para associar despesas.">
+    <a mat-flat-button routerLink="/credit-cards/new">+ Novo cartão</a>
+  </app-empty-state>
+} @else {
+  <div class="grid">
+    @for (card of cards(); track card.id) {
+      <article class="card bank">
+        <div class="row">
+          <h3>{{ card.nickname }}</h3>
+          <app-status-badge [label]="card.active ? 'Ativo' : 'Inativo'" [tone]="card.active ? 'active' : 'inactive'" />
+        </div>
+        <p>{{ mask(card.number) }}</p>
+        <p>Limite {{ card.limit === null ? '—' : (card.limit | brl) }}</p>
+        <p>Banco {{ bankName(card.bank_id) }}</p>
+        <p>Fecha dia {{ card.closing_day || '—' }} · Vence dia {{ card.due_day || '—' }}</p>
+        <div class="row">
+          <a mat-button [routerLink]="['/credit-cards', card.id]">Editar</a>
+          <button mat-button type="button" (click)="toggle(card)">{{ card.active ? 'Desativar' : 'Ativar' }}</button>
+        </div>
+      </article>
+    }
+  </div>
+}
