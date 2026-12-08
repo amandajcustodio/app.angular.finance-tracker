@@ -12,7 +12,7 @@ import { Component } from '@angular/core';
   `,
   styles: `
     .sk-grid { display: grid; gap: 1rem; }
-    .sk { background: linear-gradient(90deg, #eee, #f6f6f6, #eee); background-size: 200% 100%; animation: shine 1.2s infinite; border-radius: 12px; }
+    .sk { background: linear-gradient(90deg, var(--skeleton), var(--skeleton-shine), var(--skeleton)); background-size: 200% 100%; animation: shine 1.2s infinite; border-radius: 12px; }
     .line { height: 18px; width: 40%; }
     .w2 { width: 24%; }
     .card { height: 120px; }

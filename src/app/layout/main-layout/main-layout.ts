@@ -20,6 +20,7 @@ import {
 } from '@lucide/angular';
 import { AuthService } from '../../core/services/auth.service';
 import { LayoutService } from '../../core/services/layout.service';
+import { ThemeToggleComponent } from '../../shared/components/theme-toggle/theme-toggle.component';
 
 @Component({
   selector: 'app-main-layout',
@@ -43,6 +44,7 @@ import { LayoutService } from '../../core/services/layout.service';
     LucideUser,
     LucideX,
     LucideRefreshCw,
+    ThemeToggleComponent,
   ],
   templateUrl: './main-layout.html',
   styleUrl: './main-layout.scss',

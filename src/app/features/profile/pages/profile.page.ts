@@ -8,6 +8,7 @@ import { UserService } from '../../../core/services/user.service';
 import { AuthService } from '../../../core/services/auth.service';
 import { ConfirmService } from '../../../core/services/confirm.service';
 import { PushService } from '../../../core/services/push.service';
+import { ThemePreference, ThemeService } from '../../../core/services/theme.service';
 import { ToastService } from '../../../core/services/toast.service';
 import { PageHeaderComponent } from '../../../shared/components/page-header/page-header.component';
 import { StatusBadgeComponent } from '../../../shared/components/status-badge/status-badge.component';
@@ -43,6 +44,12 @@ export class ProfilePage implements OnInit {
   private readonly toast = inject(ToastService);
   private readonly fb = inject(FormBuilder);
   readonly push = inject(PushService);
+  readonly theme = inject(ThemeService);
+  readonly themeOptions: { value: ThemePreference; label: string }[] = [
+    { value: 'light', label: 'Claro' },
+    { value: 'dark', label: 'Escuro' },
+    { value: 'system', label: 'Automático' },
+  ];
 
   readonly saving = signal(false);
   readonly savingPassword = signal(false);

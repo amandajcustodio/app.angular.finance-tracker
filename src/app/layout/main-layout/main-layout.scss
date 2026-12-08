@@ -34,7 +34,7 @@
   height: 36px;
   border-radius: 12px;
   background: var(--primary);
-  color: #fff;
+  color: var(--on-primary);
   display: grid;
   place-items: center;
   font-weight: 700;
@@ -116,7 +116,7 @@ nav a.active { background: var(--primary-soft); color: var(--primary); font-weig
 .collapsed .user-btn { justify-content: center; }
 
 .backdrop {
-  position: fixed; inset: 0; background: rgba(17, 24, 20, 0.35); border: 0; z-index: 20;
+  position: fixed; inset: 0; background: var(--backdrop); border: 0; z-index: 20;
 }
 .mobile-only { display: none; }
 .bottom-nav { display: none; }

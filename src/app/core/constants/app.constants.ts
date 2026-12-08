@@ -6,6 +6,7 @@ export const STORAGE_KEYS = {
   legacyUser: 'financeflow.authUserId',
   legacyVersion: 'financeflow.version',
   sidebarCollapsed: 'financeflow.sidebarCollapsed',
+  theme: 'financeflow.theme', // também lido por public/theme-init.js
 } as const;
 
 export const PAGE_SIZE = 10;

@@ -12,12 +12,12 @@ import { Component, input } from '@angular/core';
       font-size: 0.75rem;
       font-weight: 600;
     }
-    .pending { background: #f4f1e8; color: #8a6d1f; }
+    .pending { background: var(--pending-soft); color: var(--pending); }
     .paid, .received { background: var(--success-soft); color: var(--success); }
-    .canceled { background: #ececec; color: #6b6b6b; }
+    .canceled { background: var(--neutral-soft); color: var(--neutral); }
     .overdue { background: var(--danger-soft); color: var(--danger); }
     .active { background: var(--success-soft); color: var(--success); }
-    .inactive { background: #ececec; color: #6b6b6b; }
+    .inactive { background: var(--neutral-soft); color: var(--neutral); }
     .deleted { background: var(--danger-soft); color: var(--danger); }
   `,
 })

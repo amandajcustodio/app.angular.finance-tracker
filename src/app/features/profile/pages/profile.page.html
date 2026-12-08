@@ -22,6 +22,25 @@
     </section>
 
     <section class="card">
+      <h2>Aparência</h2>
+      <p class="muted">Escolha o tema do app. "Automático" segue o tema do aparelho.</p>
+      <div class="chips" role="radiogroup" aria-label="Tema">
+        @for (option of themeOptions; track option.value) {
+          <button
+            type="button"
+            class="chip"
+            role="radio"
+            [class.active]="theme.preference() === option.value"
+            [attr.aria-checked]="theme.preference() === option.value"
+            (click)="theme.set(option.value)"
+          >
+            {{ option.label }}
+          </button>
+        }
+      </div>
+    </section>
+
+    <section class="card">
       <h2>Notificações</h2>
       <p class="muted">Receba um resumo diário das contas que vencem hoje, amanhã e das que estão em atraso.</p>
       @switch (push.state()) {
