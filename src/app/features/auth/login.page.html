@@ -13,7 +13,8 @@
       </mat-form-field>
       <mat-form-field appearance="outline" class="full">
         <mat-label>Senha</mat-label>
-        <input matInput type="password" formControlName="password" autocomplete="current-password" enterkeyhint="go" />
+        <input #pw matInput type="password" formControlName="password" autocomplete="current-password" enterkeyhint="go" />
+        <app-password-toggle matSuffix [for]="pw" />
         @if (form.controls.password.touched && form.controls.password.invalid) {
           <mat-error>Informe a senha.</mat-error>
         }
@@ -22,6 +23,7 @@
         {{ loading() ? 'Entrando...' : 'Entrar' }}
       </button>
     </form>
+    <p class="switch">Ainda não tem conta? <a routerLink="/register">Criar conta</a></p>
     @if (expired) {
       <p class="hint">Sua sessão expirou. Entre novamente.</p>
     }

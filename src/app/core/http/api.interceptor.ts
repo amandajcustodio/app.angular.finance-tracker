@@ -20,7 +20,7 @@ export const apiInterceptor: HttpInterceptorFn = (req, next) => {
   const withHeaders = (r: HttpRequest<unknown>) =>
     r.clone({ setHeaders: { 'X-Requested-With': 'FinanceFlow' }, withCredentials: true });
 
-  const isAuthCall = /\/auth\/(login|refresh|logout)$/.test(req.url);
+  const isAuthCall = /\/auth\/(login|register|refresh|logout)$/.test(req.url);
 
   return next(withHeaders(req)).pipe(
     catchError((err: unknown) => {

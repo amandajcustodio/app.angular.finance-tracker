@@ -1,5 +1,5 @@
 import { Component, inject, OnInit, signal } from '@angular/core';
-import { AbstractControl, FormBuilder, ReactiveFormsModule, ValidationErrors, Validators } from '@angular/forms';
+import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { MatButtonModule } from '@angular/material/button';
 import { MatFormFieldModule } from '@angular/material/form-field';
@@ -12,17 +12,8 @@ import { ToastService } from '../../../core/services/toast.service';
 import { PageHeaderComponent } from '../../../shared/components/page-header/page-header.component';
 import { StatusBadgeComponent } from '../../../shared/components/status-badge/status-badge.component';
 import { USER_STATUS_LABELS } from '../../../core/utils/labels';
-
-function strongPassword(control: AbstractControl): ValidationErrors | null {
-  const v = String(control.value ?? '');
-  const strong =
-    v.length >= 8 &&
-    /\p{Lu}/u.test(v) &&
-    /\p{Ll}/u.test(v) &&
-    /\p{N}/u.test(v) &&
-    /[^\p{L}\p{N}\s]/u.test(v);
-  return strong ? null : { weak: true };
-}
+import { PASSWORD_HINT, strongPassword } from '../../../core/utils/password.utils';
+import { PasswordToggleComponent } from '../../../shared/components/password-toggle/password-toggle.component';
 
 @Component({
   selector: 'app-profile-page',
@@ -34,6 +25,7 @@ function strongPassword(control: AbstractControl): ValidationErrors | null {
     MatInputModule,
     PageHeaderComponent,
     StatusBadgeComponent,
+    PasswordToggleComponent,
   ],
   templateUrl: './profile.page.html',
   styles: `
@@ -56,6 +48,7 @@ export class ProfilePage implements OnInit {
   readonly savingPassword = signal(false);
   readonly pushBusy = signal(false);
   readonly statusLabels = USER_STATUS_LABELS;
+  readonly passwordHint = PASSWORD_HINT;
   readonly user = this.users.profile;
 
   readonly form = this.fb.nonNullable.group({

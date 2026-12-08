@@ -59,19 +59,22 @@
       <form [formGroup]="passwordForm" (ngSubmit)="changePassword()">
         <mat-form-field appearance="outline" class="full">
           <mat-label>Senha atual</mat-label>
-          <input matInput type="password" formControlName="current" autocomplete="current-password" />
+          <input #currentPw matInput type="password" formControlName="current" autocomplete="current-password" />
+          <app-password-toggle matSuffix [for]="currentPw" />
         </mat-form-field>
         <mat-form-field appearance="outline" class="full">
           <mat-label>Nova senha</mat-label>
-          <input matInput type="password" formControlName="next" autocomplete="new-password" />
-          <mat-hint>Mínimo de 8 caracteres, com letra maiúscula, minúscula, número e símbolo.</mat-hint>
+          <input #nextPw matInput type="password" formControlName="next" autocomplete="new-password" />
+          <app-password-toggle matSuffix [for]="nextPw" />
+          <mat-hint>{{ passwordHint }}</mat-hint>
           @if (passwordForm.controls.next.touched && passwordForm.controls.next.invalid) {
-            <mat-error>Mínimo de 8 caracteres, com letra maiúscula, minúscula, número e símbolo.</mat-error>
+            <mat-error>{{ passwordHint }}</mat-error>
           }
         </mat-form-field>
         <mat-form-field appearance="outline" class="full">
           <mat-label>Confirmar nova senha</mat-label>
-          <input matInput type="password" formControlName="confirm" autocomplete="new-password" />
+          <input #confirmPw matInput type="password" formControlName="confirm" autocomplete="new-password" />
+          <app-password-toggle matSuffix [for]="confirmPw" />
         </mat-form-field>
         <button mat-flat-button type="submit" [disabled]="savingPassword()">
           {{ savingPassword() ? 'Alterando...' : 'Alterar senha' }}

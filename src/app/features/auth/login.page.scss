@@ -12,6 +12,21 @@ h1 { margin: 0.35rem 0 0; letter-spacing: -0.03em; }
 form { display: grid; gap: 0.2rem; }
 button { height: 48px; }
 .hint { font-size: 0.85rem; color: var(--danger); margin: 1rem 0 0; }
+.switch { margin: 1.1rem 0 0; text-align: center; color: var(--text-secondary); font-size: 0.92rem; }
+.switch a { color: var(--primary); font-weight: 600; }
+.switch a:hover { text-decoration: underline; }
+
+.rules {
+  list-style: none;
+  margin: -0.4rem 0 0.9rem;
+  padding: 0;
+  display: grid;
+  gap: 0.2rem;
+  font-size: 0.82rem;
+  color: var(--text-secondary);
+}
+.rules li { display: flex; align-items: center; gap: 0.4rem; }
+.rules li.ok { color: var(--success); }
 
 @media (max-width: 480px) {
   .panel { padding: 1.5rem 1.1rem; }
