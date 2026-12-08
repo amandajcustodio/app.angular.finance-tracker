@@ -52,6 +52,14 @@ export class AuthService {
     );
   }
 
+  /** Cria a conta; a API já devolve a sessão aberta (cookies), então carrega os dados em seguida. */
+  register(name: string, email: string, password: string): Observable<User> {
+    return this.api.post<User>('/auth/register', { name: name.trim(), email: email.trim(), password }).pipe(
+      tap((user) => this.user.set(user)),
+      switchMap((user) => this.loadData().pipe(map(() => user))),
+    );
+  }
+
   loadData(): Observable<void> {
     return this.api.get<AppState & { user: User | null }>('/bootstrap').pipe(
       tap(({ user, ...state }) => {
