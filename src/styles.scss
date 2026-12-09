@@ -53,6 +53,17 @@
   --mat-sys-on-primary: var(--on-primary);
   --mat-sys-primary-container: var(--primary-soft);
   --mat-sys-on-primary-container: var(--text-primary);
+  /* Superfícies do Material (menus, diálogos, calendário) em cinza neutro, sem o bege da paleta */
+  --mat-sys-surface: var(--surface);
+  --mat-sys-surface-container-lowest: var(--surface);
+  --mat-sys-surface-container-low: var(--surface);
+  --mat-sys-surface-container: var(--surface);
+  --mat-sys-surface-container-high: var(--surface);
+  --mat-sys-surface-container-highest: var(--surface-muted);
+  --mat-sys-on-surface: var(--text-primary);
+  --mat-sys-on-surface-variant: var(--text-secondary);
+  --mat-sys-outline: var(--border-strong);
+  --mat-sys-outline-variant: var(--border);
 
   /* Espaçamento (base 4px) */
   --space-1: 0.25rem;  /* 4  */
