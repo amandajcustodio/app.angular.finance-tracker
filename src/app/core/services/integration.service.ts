@@ -52,6 +52,31 @@ export interface SyncSummary {
   errors: string[];
 }
 
+/** Conta Binance (chave somente leitura). A chave e o secret nunca voltam da API. */
+export interface BinanceIntegration {
+  id: string;
+  name: string;
+  holder_id: string | null;
+  api_key_last4: string;
+  last_sync_at: string | null;
+  last_error: string | null;
+}
+
+export interface BinanceIntegrationPayload {
+  name: string;
+  holder_id: string | null;
+  api_key?: string;
+  api_secret?: string;
+}
+
+export interface BinanceSyncSummary {
+  integrations: number;
+  created: number;
+  updated: number;
+  closed: number;
+  errors: string[];
+}
+
 @Injectable({ providedIn: 'root' })
 export class IntegrationService {
   private readonly api = inject(ApiService);
@@ -90,6 +115,31 @@ export class IntegrationService {
   sync(): Observable<SyncSummary> {
     let summary: SyncSummary;
     return this.api.post<SyncSummary>('/integrations/pluggy/sync').pipe(
+      tap((s) => (summary = s)),
+      switchMap(() => this.auth.loadData()),
+      switchMap(async () => summary),
+    );
+  }
+
+  binanceList(): Observable<BinanceIntegration[]> {
+    return this.api.get<BinanceIntegration[]>('/integrations/binance');
+  }
+
+  binanceCreate(data: BinanceIntegrationPayload): Observable<BinanceIntegration> {
+    return this.api.post<BinanceIntegration>('/integrations/binance', data);
+  }
+
+  binanceUpdate(id: string, data: Partial<BinanceIntegrationPayload>): Observable<BinanceIntegration> {
+    return this.api.patch<BinanceIntegration>(`/integrations/binance/${id}`, data);
+  }
+
+  binanceRemove(id: string): Observable<void> {
+    return this.api.delete<void>(`/integrations/binance/${id}`).pipe(switchMap(() => this.auth.loadData()));
+  }
+
+  binanceSync(): Observable<BinanceSyncSummary> {
+    let summary: BinanceSyncSummary;
+    return this.api.post<BinanceSyncSummary>('/integrations/binance/sync').pipe(
       tap((s) => (summary = s)),
       switchMap(() => this.auth.loadData()),
       switchMap(async () => summary),

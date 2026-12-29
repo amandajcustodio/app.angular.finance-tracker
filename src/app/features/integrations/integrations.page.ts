@@ -14,6 +14,7 @@ import {
   PluggyIntegration,
   SyncSummary,
 } from '../../core/services/integration.service';
+import { BinanceSectionComponent } from './binance-section.component';
 import { HolderSelectComponent } from '../../shared/components/holder-select/holder-select.component';
 import { ToastService } from '../../core/services/toast.service';
 import { BrlPipe } from '../../core/utils/pipes';
@@ -33,6 +34,7 @@ const NONE = '__none__';
     MatSelectModule,
     PageHeaderComponent,
     HolderSelectComponent,
+    BinanceSectionComponent,
     BrlPipe,
   ],
   templateUrl: './integrations.page.html',
