@@ -73,13 +73,28 @@
     </mat-select>
   </mat-form-field>
 
+  <app-holder-select [control]="form.controls.holder_id" />
+
+  @if (events().length) {
+    <mat-form-field>
+      <mat-label>Evento</mat-label>
+      <mat-select formControlName="event_id">
+        <mat-option [value]="null">Nenhum</mat-option>
+        @for (event of events(); track event.id) {
+          <mat-option [value]="event.id">{{ event.name }} · {{ event.date | brDate }}</mat-option>
+        }
+      </mat-select>
+      <mat-hint>Gastos de um evento ficam pendentes até o pagamento.</mat-hint>
+    </mat-form-field>
+  }
+
   <mat-form-field class="span-2">
     <mat-label>Observações</mat-label>
     <textarea matInput rows="3" formControlName="notes"></textarea>
   </mat-form-field>
 
   <div class="form-actions">
-    <a mat-button routerLink="/expenses">Cancelar</a>
+    <a mat-button [routerLink]="backLink()">Cancelar</a>
     <button mat-flat-button type="submit" [disabled]="form.invalid || saving()">
       {{ saving() ? 'Salvando...' : isEdit ? 'Salvar alterações' : 'Salvar despesa' }}
     </button>

@@ -1,4 +1,4 @@
-import { Component, DestroyRef, DOCUMENT, inject } from '@angular/core';
+import { Component, computed, DestroyRef, DOCUMENT, inject } from '@angular/core';
 import { ResolveEnd, Router } from '@angular/router';
 import { filter } from 'rxjs';
 import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
@@ -20,10 +20,15 @@ import {
   LucideX,
   LucideRefreshCw,
   LucideChartLine,
+  LucideCalendarRange,
+  LucideUsers,
+  LucideCheck,
+  LucideChevronDown,
 } from '@lucide/angular';
 import { AuthService } from '../../core/services/auth.service';
 import { LayoutService } from '../../core/services/layout.service';
 import { ThemeToggleComponent } from '../../shared/components/theme-toggle/theme-toggle.component';
+import { AppStore, HolderFilter } from '../../core/repositories/app-store';
 
 const SECTIONS = ['expenses', 'incomes', 'investments', 'transactions'] as const;
 
@@ -50,6 +55,10 @@ const SECTIONS = ['expenses', 'incomes', 'investments', 'transactions'] as const
     LucideUser,
     LucideX,
     LucideRefreshCw,
+    LucideCalendarRange,
+    LucideUsers,
+    LucideCheck,
+    LucideChevronDown,
     ThemeToggleComponent,
   ],
   templateUrl: './main-layout.html',
@@ -58,6 +67,18 @@ const SECTIONS = ['expenses', 'incomes', 'investments', 'transactions'] as const
 export class MainLayoutComponent {
   readonly layout = inject(LayoutService);
   readonly auth = inject(AuthService);
+  readonly store = inject(AppStore);
+
+  readonly filterLabel = computed(() => {
+    const f = this.store.holderFilter();
+    if (f === 'all') return 'Todos';
+    if (f === 'joint') return 'Conjunta';
+    return this.store.holderName(f);
+  });
+
+  setFilter(value: HolderFilter): void {
+    this.store.setHolderFilter(value);
+  }
 
   constructor() {
     // Cada área financeira tem sua cor: o CSS troca a cor principal por <html data-section>.

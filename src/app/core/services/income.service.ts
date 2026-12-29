@@ -18,6 +18,7 @@ export interface CreateIncomePayload {
   installment_count: number;
   frequency: FinancialFrequency | null;
   notes: string | null;
+  holder_id: string | null;
 }
 
 export interface UpdateIncomePayload {
@@ -26,6 +27,7 @@ export interface UpdateIncomePayload {
   type?: FinancialEntryType;
   frequency?: FinancialFrequency | null;
   notes?: string | null;
+  holder_id?: string | null;
 }
 
 export interface UpdateIncomeInstallmentPayload {
@@ -116,7 +118,8 @@ export class IncomeService {
   }
 
   getViewsByIncomeId(incomeId: string): IncomeInstallmentView[] {
-    return this.buildViews(true).filter((view) => view.income.id === incomeId);
+    // Detalhe de um lançamento: enxerga tudo, mesmo fora do filtro de pessoa.
+    return this.buildViews(true, this.store.rawState()).filter((view) => view.income.id === incomeId);
   }
 
   private applyAndFind(changes: StateChanges, installmentId: string): IncomeInstallment {
@@ -124,8 +127,7 @@ export class IncomeService {
     return this.store.incomeInstallments().find((item) => item.id === installmentId)!;
   }
 
-  private buildViews(includeInactive = false): IncomeInstallmentView[] {
-    const state = this.store.state();
+  private buildViews(includeInactive = false, state = this.store.state()): IncomeInstallmentView[] {
     const incomes = new Map(state.incomes.map((i) => [i.id, i]));
     const categories = new Map(state.categories.map((c) => [c.id, c]));
     const banks = new Map(state.banks.map((b) => [b.id, b]));

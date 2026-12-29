@@ -9,6 +9,8 @@ import { ToastService } from '../../../core/services/toast.service';
 import { PageHeaderComponent } from '../../../shared/components/page-header/page-header.component';
 import { BankSelectComponent } from '../../../shared/components/bank-select/bank-select.component';
 import { DirtyComponent } from '../../../core/guards/unsaved-changes.guard';
+import { AppStore } from '../../../core/repositories/app-store';
+import { HolderSelectComponent } from '../../../shared/components/holder-select/holder-select.component';
 
 @Component({
   selector: 'app-credit-card-form-page',
@@ -20,6 +22,7 @@ import { DirtyComponent } from '../../../core/guards/unsaved-changes.guard';
     MatInputModule,
     PageHeaderComponent,
     BankSelectComponent,
+    HolderSelectComponent,
   ],
   templateUrl: './credit-card-form.page.html',
 })
@@ -29,6 +32,7 @@ export class CreditCardFormPage implements DirtyComponent {
   private readonly toast = inject(ToastService);
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
+  private readonly store = inject(AppStore);
   readonly saving = signal(false);
   readonly id = this.route.snapshot.paramMap.get('id');
   readonly form = this.fb.nonNullable.group({
@@ -38,11 +42,12 @@ export class CreditCardFormPage implements DirtyComponent {
     bank_id: this.fb.control<string | null>(null),
     closing_day: this.fb.control<number | null>(null, [Validators.min(1), Validators.max(31)]),
     due_day: this.fb.control<number | null>(null, [Validators.min(1), Validators.max(31)]),
+    holder_id: this.fb.control<string | null>(this.store.defaultHolderId()),
   });
 
   constructor() {
     if (this.id) {
-      const card = this.service.cards().find((item) => item.id === this.id);
+      const card = this.store.rawState().credit_cards.find((item) => item.id === this.id);
       if (card) {
         this.form.patchValue(card);
       }

@@ -15,6 +15,7 @@ import { BrlPipe } from '../../../core/utils/pipes';
 import { maskedCardNumber } from '../../../core/utils/labels';
 import { CreditCard } from '../../../core/models/credit-card.model';
 
+import { AppStore } from '../../../core/repositories/app-store';
 @Component({
   selector: 'app-credit-cards-page',
   imports: [
@@ -35,6 +36,9 @@ export class CreditCardsPage {
   private readonly banks = inject(BankService);
   private readonly confirm = inject(ConfirmService);
   private readonly toast = inject(ToastService);
+  readonly store = inject(AppStore);
+  /** Com o filtro em "Todos", mostra de quem é cada registro. */
+  readonly showHolder = computed(() => this.store.holders().length > 0 && this.store.holderFilter() === 'all');
   readonly showInactive = signal(false);
   readonly cards = computed(() =>
     this.cardsService.cards().filter((card) => this.showInactive() || card.active),

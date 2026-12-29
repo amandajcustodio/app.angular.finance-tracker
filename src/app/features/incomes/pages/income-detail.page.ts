@@ -19,6 +19,7 @@ import { fromJsDate, parseDateOnly, toDateOnlyString } from '../../../core/utils
 import { BankSelectComponent } from '../../../shared/components/bank-select/bank-select.component';
 import { IncomeInstallmentView } from '../../../core/models/view-models';
 
+import { AppStore } from '../../../core/repositories/app-store';
 @Component({
   selector: 'app-income-detail-page',
   imports: [
@@ -40,6 +41,7 @@ import { IncomeInstallmentView } from '../../../core/models/view-models';
   templateUrl: './income-detail.page.html',
 })
 export class IncomeDetailPage {
+  readonly store = inject(AppStore);
   private readonly route = inject(ActivatedRoute);
   private readonly incomeService = inject(IncomeService);
   private readonly toast = inject(ToastService);
@@ -49,7 +51,7 @@ export class IncomeDetailPage {
   readonly id = this.route.snapshot.paramMap.get('id')!;
   readonly selectedId = signal<string | null>(null);
   readonly saving = signal(false);
-  readonly income = computed(() => this.incomeService.incomes().find((item) => item.id === this.id));
+  readonly income = computed(() => this.store.rawState().incomes.find((item) => item.id === this.id));
   readonly views = computed(() => this.incomeService.getViewsByIncomeId(this.id));
   readonly selected = computed(() => this.views().find((item) => item.installment.id === this.selectedId()) ?? null);
   readonly form = this.fb.group({

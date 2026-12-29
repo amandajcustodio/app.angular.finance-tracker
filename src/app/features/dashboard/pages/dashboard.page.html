@@ -34,6 +34,78 @@
   </app-stat-card>
 </section>
 
+@if (showByHolder() || nextEvents().length) {
+  <section class="family" [class.single]="!showByHolder() || !nextEvents().length">
+    @if (showByHolder()) {
+      <article class="card">
+        <div class="card-header">
+          <h2>Por pessoa</h2>
+          <a class="see-all" routerLink="/people">Gerenciar</a>
+        </div>
+        <div class="table-wrap">
+          <table class="holders">
+            <thead>
+              <tr>
+                <th>Pessoa</th>
+                <th class="r">Saldo</th>
+                <th class="r">A receber</th>
+                <th class="r">A pagar</th>
+                <th class="r">Previsto</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (h of dashboard.byHolder(); track h.id) {
+                <tr>
+                  <td data-label="Pessoa">
+                    <button type="button" class="holder-link" (click)="store.setHolderFilter(h.id ?? 'joint')">{{ h.name }}</button>
+                  </td>
+                  <td data-label="Saldo" class="r num">{{ h.balance | brl }}</td>
+                  <td data-label="A receber" class="r num in">{{ h.pendingIncome | brl }}</td>
+                  <td data-label="A pagar" class="r num out">{{ h.pendingExpenses | brl }}</td>
+                  <td data-label="Previsto" class="r num strong">{{ h.projected | brl }}</td>
+                </tr>
+              }
+              <tr class="sum-row">
+                <td data-label="Pessoa">Casal</td>
+                <td data-label="Saldo" class="r num">{{ dashboard.currentBalance() | brl }}</td>
+                <td data-label="A receber" class="r num in">{{ dashboard.pendingIncome() | brl }}</td>
+                <td data-label="A pagar" class="r num out">{{ dashboard.pendingExpenses() | brl }}</td>
+                <td data-label="Previsto" class="r num strong">{{ dashboard.projectedBalance() | brl }}</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="hint">Toque em um nome para ver o app só com os dados daquela pessoa.</p>
+      </article>
+    }
+    @if (nextEvents().length) {
+      <article class="card">
+        <div class="card-header">
+          <h2>Próximos eventos</h2>
+          <a class="see-all" routerLink="/planning">Planejamento</a>
+        </div>
+        <div class="list">
+          @for (e of nextEvents(); track e.event.id) {
+            <a class="list-item mat" [routerLink]="['/planning/events', e.event.id]">
+              <span>
+                <span class="name">{{ e.event.name }}</span>
+                <small>
+                  <svg lucideFlag [size]="12"></svg>
+                  {{ e.event.date | brDate }} · {{ e.daysLeft === 0 ? 'hoje' : 'em ' + e.daysLeft + ' dia' + (e.daysLeft === 1 ? '' : 's') }}
+                </small>
+              </span>
+              <span class="ev-amount">
+                <strong class="num">{{ e.pending | brl }}</strong>
+                <small>pendente</small>
+              </span>
+            </a>
+          }
+        </div>
+      </article>
+    }
+  </section>
+}
+
 @if (hasInvestments()) {
   <section class="wealth" [class.single]="!maturities().length">
     <article class="card worth">

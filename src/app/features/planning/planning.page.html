@@ -1,0 +1,193 @@
+<app-page-header title="Planejamento" subtitle="Metas, gastos futuros com eventos e a previsão do seu saldo">
+  <button mat-stroked-button type="button" (click)="openEvent()"><svg lucideCalendarDays [size]="16"></svg>Novo evento</button>
+  <button mat-flat-button type="button" (click)="openGoal(null)"><svg lucidePlus [size]="18"></svg>Nova meta</button>
+</app-page-header>
+
+<section class="stats">
+  <app-stat-card label="Saldo hoje" [value]="balance()" hint="Contas ativas" tone="primary">
+    <svg lucideWallet [size]="18"></svg>
+  </app-stat-card>
+  <app-stat-card
+    [label]="'Saldo previsto em ' + monthLabel(forecast().at(-1)?.key ?? '')"
+    [value]="finalBalance()"
+    hint="Depois de 12 meses"
+    [tone]="finalBalance() < 0 ? 'danger' : 'success'"
+  >
+    <svg lucidePiggyBank [size]="18"></svg>
+  </app-stat-card>
+  <app-stat-card label="Gastos com eventos" [value]="eventsPending()" hint="Pendentes nos próximos 12 meses">
+    <svg lucideCalendarDays [size]="18"></svg>
+  </app-stat-card>
+  <app-stat-card label="Aportes em metas" [value]="monthlyGoals()" hint="Planejado por mês">
+    <svg lucideTarget [size]="18"></svg>
+  </app-stat-card>
+</section>
+
+<section class="card">
+  <div class="card-header">
+    <div>
+      <h2>Previsão de saldo</h2>
+      <p class="sub">Saldo atual + receitas − despesas pendentes (cartão e eventos inclusos) mês a mês.</p>
+    </div>
+    <mat-slide-toggle [checked]="planning.includeGoals()" (change)="planning.includeGoals.set($event.checked)">
+      Descontar aportes das metas
+    </mat-slide-toggle>
+  </div>
+  @if (planning.firstNegative(); as neg) {
+    <p class="alert" role="status">
+      <svg lucideTriangleAlert [size]="16"></svg>
+      O saldo fica negativo em <strong>{{ longMonth(neg.key) }}</strong> ({{ neg.closing | brl }}). Reveja gastos ou aportes desse período.
+    </p>
+  }
+  <app-chart-block [config]="forecastConfig()" />
+  <div class="table-wrap forecast-table">
+    <table>
+      <thead>
+        <tr>
+          <th>Mês</th>
+          <th class="r">Entradas</th>
+          <th class="r">Despesas</th>
+          <th class="r">Eventos</th>
+          <th class="r">Metas</th>
+          <th class="r">Saldo final</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (m of forecast(); track m.key) {
+          <tr [class.neg]="m.closing < 0">
+            <td data-label="Mês">{{ monthLabel(m.key) }}</td>
+            <td data-label="Entradas" class="r num in">{{ m.incomes | brl }}</td>
+            <td data-label="Despesas" class="r num">{{ m.expenses | brl }}</td>
+            <td data-label="Eventos" class="r num">{{ m.events | brl }}</td>
+            <td data-label="Metas" class="r num">{{ m.goals | brl }}</td>
+            <td data-label="Saldo final" class="r num strong">{{ m.closing | brl }}</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="card">
+  <div class="card-header">
+    <h2>Metas</h2>
+    <button mat-button type="button" (click)="openGoal(null)"><svg lucidePlus [size]="16"></svg>Nova meta</button>
+  </div>
+  @if (!goals().length) {
+    <p class="empty">
+      Crie metas como "Reserva de emergência" ou "Viagem". Informe quanto já tem guardado e quanto pretende guardar por mês:
+      o app prevê quando cada meta será atingida e quanto aportar para chegar no prazo.
+    </p>
+  } @else {
+    <div class="goals">
+      @for (g of goals(); track g.goal.id) {
+        @let status = goalStatus(g);
+        <article
+          class="goal"
+          [id]="'goal-' + g.goal.id"
+          [class.selected]="selectedGoal()?.goal?.id === g.goal.id"
+          tabindex="0"
+          role="button"
+          [attr.aria-label]="'Ver projeção de ' + g.goal.name"
+          (click)="selectedGoalId.set(g.goal.id)"
+          (keydown.enter)="selectedGoalId.set(g.goal.id)"
+          (keydown.space)="$event.preventDefault(); selectedGoalId.set(g.goal.id)"
+        >
+          <div class="goal-head">
+            <strong>{{ g.goal.name }}</strong>
+            <span class="pct">{{ g.percent | number: '1.0-0' }}%</span>
+          </div>
+          <div class="bar" role="progressbar" [attr.aria-valuenow]="g.percent" aria-valuemin="0" aria-valuemax="100">
+            <div [style.width.%]="g.percent"></div>
+          </div>
+          <small>
+            {{ g.current | brl }} de {{ g.goal.target_amount | brl }}
+            @if (g.goal.target_date) {
+              · prazo {{ g.goal.target_date | brDate }}
+            }
+          </small>
+          <p class="status" [class]="'status tone-' + status.tone">{{ status.text }}</p>
+          <dl>
+            <div><dt>Aporte planejado</dt><dd class="num">{{ (g.goal.monthly_contribution ?? 0) | brl }}/mês</dd></div>
+            @if (g.monthlyNeeded !== null) {
+              <div><dt>Necessário p/ prazo</dt><dd class="num">{{ g.monthlyNeeded | brl }}/mês</dd></div>
+            }
+            @if (g.count) {
+              <div><dt>Investimentos</dt><dd class="num">{{ g.invested | brl }} em {{ g.count }}</dd></div>
+            }
+          </dl>
+          <button mat-button type="button" class="edit" (click)="$event.stopPropagation(); openGoal(g.goal)">Editar</button>
+        </article>
+      }
+    </div>
+    @if (goalConfig(); as config) {
+      <div class="projection">
+        <h3>Projeção · {{ selectedGoal()?.goal?.name }}</h3>
+        <app-chart-block [config]="config" />
+      </div>
+    }
+  }
+</section>
+
+<section class="card">
+  <div class="card-header">
+    <div>
+      <h2>Eventos</h2>
+      <p class="sub">Gastos futuros já previstos. Cada gasto vira uma despesa pendente com o vencimento informado.</p>
+    </div>
+    <button mat-button type="button" (click)="openEvent()"><svg lucidePlus [size]="16"></svg>Novo evento</button>
+  </div>
+  @if (!upcomingEvents().length) {
+    <p class="empty">Nenhum evento futuro. Cadastre viagens, festas, casamentos ou qualquer gasto que já sabem que vai acontecer.</p>
+  } @else {
+    <div class="events">
+      @for (s of upcomingEvents(); track s.event.id) {
+        <a class="event" [routerLink]="['/planning/events', s.event.id]">
+          <div class="event-head">
+            <span class="date">
+              <svg lucideFlag [size]="14"></svg>
+              {{ s.event.date | brDate }} · {{ daysLabel(s.daysLeft) }}
+            </span>
+            <strong>{{ s.event.name }}</strong>
+          </div>
+          @if (s.event.budget) {
+            <div class="bar" [class.over]="s.remaining !== null && s.remaining < 0">
+              <div [style.width.%]="budgetPercent(s.planned, s.event.budget)"></div>
+            </div>
+            <small>
+              {{ s.planned | brl }} de {{ s.event.budget | brl }}
+              @if (s.remaining !== null && s.remaining < 0) {
+                · <span class="over-text">{{ -s.remaining | brl }} acima do orçamento</span>
+              } @else if (s.remaining !== null) {
+                · sobram {{ s.remaining | brl }}
+              }
+            </small>
+          } @else {
+            <small>{{ s.planned | brl }} previsto · sem orçamento definido</small>
+          }
+          <dl>
+            <div><dt>Pago</dt><dd class="num">{{ s.paid | brl }}</dd></div>
+            <div><dt>Pendente</dt><dd class="num">{{ s.pending | brl }}</dd></div>
+            <div><dt>Gastos</dt><dd class="num">{{ s.expenses.length }}</dd></div>
+          </dl>
+        </a>
+      }
+    </div>
+  }
+  @if (pastEvents().length) {
+    <button mat-button type="button" class="past-toggle" (click)="showPastEvents.set(!showPastEvents())">
+      {{ showPastEvents() ? 'Ocultar' : 'Ver' }} eventos passados ({{ pastEvents().length }})
+    </button>
+    @if (showPastEvents()) {
+      <ul class="past">
+        @for (s of pastEvents(); track s.event.id) {
+          <li>
+            <a [routerLink]="['/planning/events', s.event.id]">{{ s.event.name }}</a>
+            <span>{{ s.event.date | brDate }}</span>
+            <span class="num">{{ s.planned | brl }}</span>
+          </li>
+        }
+      </ul>
+    }
+  }
+</section>

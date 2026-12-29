@@ -29,6 +29,9 @@
         </div>
         <dl class="entity-details">
           <div><dt>Saldo inicial</dt><dd class="num">{{ bank.initial_balance | brl }}</dd></div>
+          @if (store.holders().length) {
+            <div><dt>Titular</dt><dd>{{ store.holderName(bank.holder_id) }}</dd></div>
+          }
         </dl>
         <div class="entity-foot">
           <button mat-button type="button" (click)="open(bank)">Detalhes</button>

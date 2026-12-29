@@ -87,16 +87,17 @@
   <section class="card">
     <div class="card-header">
       <h2>Metas</h2>
-      <button mat-button type="button" (click)="openGoal(null)"><svg lucidePlus [size]="16"></svg>Nova meta</button>
+      <a mat-button routerLink="/planning">Ver no planejamento</a>
     </div>
     @if (!goals().length) {
       <p class="goal-empty">
-        Crie metas como "Reserva de emergência" ou "Viagem" e vincule investimentos a elas para ver o progresso.
+        As metas agora ficam em <a routerLink="/planning">Planejamento</a>, com previsão de quando cada uma será atingida.
+        Vincule investimentos a elas no cadastro de cada aplicação.
       </p>
     } @else {
       <div class="goals">
         @for (g of goals(); track g.goal.id) {
-          <button type="button" class="goal" (click)="openGoal(g.goal)">
+          <a class="goal" routerLink="/planning" [fragment]="'goal-' + g.goal.id">
             <div class="goal-head">
               {{ g.goal.name }}
               <span>{{ g.percent | number: '1.0-0' }}%</span>
@@ -104,24 +105,8 @@
             <div class="bar" role="progressbar" [attr.aria-valuenow]="g.percent" aria-valuemin="0" aria-valuemax="100">
               <div [style.width.%]="g.percent"></div>
             </div>
-            <small>
-              {{ g.current | brl }} de {{ g.goal.target_amount | brl }}
-              @if (g.goal.target_date) {
-                · até {{ g.goal.target_date | brDate }}
-              }
-            </small>
-            <small>
-              @if (g.missing <= 0) {
-                Meta atingida 🎉
-              } @else if (g.monthlyNeeded !== null) {
-                Aporte {{ g.monthlyNeeded | brl }}/mês para chegar no prazo
-              } @else if (!g.count) {
-                Nenhum investimento vinculado ainda
-              } @else {
-                Faltam {{ g.missing | brl }}
-              }
-            </small>
-          </button>
+            <small>{{ g.current | brl }} de {{ g.goal.target_amount | brl }}</small>
+          </a>
         }
       </div>
     }

@@ -58,3 +58,23 @@ a.mat small { display: block; color: var(--text-secondary); font-size: 0.8125rem
 @media (max-width: 900px) {
   .wealth { grid-template-columns: minmax(0, 1fr); }
 }
+
+/* Totais por pessoa e próximos eventos */
+.family { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 0.7fr); gap: var(--space-5); align-items: stretch; }
+.family.single { grid-template-columns: minmax(0, 1fr); }
+.holders .r { text-align: right; }
+.holders .in { color: var(--success); }
+.holders .out { color: var(--danger); }
+.holders .strong { font-weight: 600; }
+.holders tr.sum-row td { font-weight: 600; border-top: 1px solid var(--border-strong); }
+.holder-link {
+  padding: 0; border: 0; background: none; font: inherit; font-weight: 500; color: var(--text-primary); cursor: pointer;
+}
+.holder-link:hover { color: var(--primary); text-decoration: underline; }
+.family .hint { margin: var(--space-3) 0 0; font-size: 0.8125rem; color: var(--text-secondary); }
+.family small svg { vertical-align: -1px; color: var(--warning); }
+.ev-amount { text-align: right; }
+.ev-amount small { display: block; color: var(--text-secondary); font-size: 0.75rem; }
+@media (max-width: 900px) {
+  .family { grid-template-columns: minmax(0, 1fr); }
+}

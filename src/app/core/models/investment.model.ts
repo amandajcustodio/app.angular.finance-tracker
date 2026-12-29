@@ -23,6 +23,7 @@ export interface Investment {
   /** Instituição em texto livre, quando não é um banco cadastrado (ex.: Binance). */
   institution_name: string | null;
   goal_id: string | null;
+  holder_id: string | null;
   created_at: string;
   updated_at: string;
   name: string;
@@ -81,6 +82,12 @@ export interface InvestmentGoal {
   name: string;
   target_amount: number;
   target_date: string | null;
+  /** Valor já guardado fora dos investimentos vinculados. */
+  saved_amount: number;
+  /** Aporte mensal planejado — base da previsão. */
+  monthly_contribution: number | null;
+  /** Rentabilidade esperada, % ao ano. */
+  expected_rate: number | null;
   active: boolean;
 }
 

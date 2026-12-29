@@ -19,6 +19,7 @@ import { fromJsDate, parseDateOnly, toDateOnlyString } from '../../../core/utils
 import { BankSelectComponent } from '../../../shared/components/bank-select/bank-select.component';
 import { ExpenseInstallmentView } from '../../../core/models/view-models';
 
+import { AppStore } from '../../../core/repositories/app-store';
 @Component({
   selector: 'app-expense-detail-page',
   imports: [
@@ -41,6 +42,7 @@ import { ExpenseInstallmentView } from '../../../core/models/view-models';
   templateUrl: './expense-detail.page.html',
 })
 export class ExpenseDetailPage {
+  readonly store = inject(AppStore);
   private readonly route = inject(ActivatedRoute);
   private readonly expenseService = inject(ExpenseService);
   private readonly toast = inject(ToastService);
@@ -52,7 +54,11 @@ export class ExpenseDetailPage {
   readonly selectedId = signal<string | null>(null);
   readonly saving = signal(false);
 
-  readonly expense = computed(() => this.expenseService.expenses().find((item) => item.id === this.id));
+  readonly expense = computed(() => this.store.rawState().expenses.find((item) => item.id === this.id));
+  readonly event = computed(() => {
+    const id = this.expense()?.event_id;
+    return id ? (this.store.events().find((e) => e.id === id) ?? null) : null;
+  });
   readonly views = computed(() => this.expenseService.getViewsByExpenseId(this.id));
   readonly selected = computed(() => this.views().find((item) => item.installment.id === this.selectedId()) ?? null);
 

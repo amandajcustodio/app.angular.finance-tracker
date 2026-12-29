@@ -8,6 +8,7 @@ import { addMoney } from '../utils/money.utils';
 export interface CreateBankPayload {
   name: string;
   initial_balance: number;
+  holder_id: string | null;
 }
 
 @Injectable({ providedIn: 'root' })
@@ -27,11 +28,15 @@ export class BankService {
 
   createBank(payload: CreateBankPayload): Observable<Bank> {
     return this.api
-      .post<Bank>('/banks', { name: payload.name.trim(), initial_balance: payload.initial_balance })
+      .post<Bank>('/banks', {
+        name: payload.name.trim(),
+        initial_balance: payload.initial_balance,
+        holder_id: payload.holder_id,
+      })
       .pipe(tap((bank) => this.store.apply({ banks: [bank] })));
   }
 
-  updateBank(id: string, data: { name?: string; active?: boolean }): Observable<Bank> {
+  updateBank(id: string, data: { name?: string; active?: boolean; holder_id?: string | null }): Observable<Bank> {
     return this.api.patch<Bank>(`/banks/${id}`, data).pipe(tap((bank) => this.store.apply({ banks: [bank] })));
   }
 

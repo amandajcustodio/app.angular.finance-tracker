@@ -35,6 +35,7 @@ import { UpdateValueDialogComponent } from './update-value-dialog.component';
 
 const QUOTED = ['stocks', 'reits', 'crypto'];
 
+import { AppStore } from '../../../core/repositories/app-store';
 @Component({
   selector: 'app-investment-detail-page',
   imports: [
@@ -88,6 +89,7 @@ const QUOTED = ['stocks', 'reits', 'crypto'];
   `,
 })
 export class InvestmentDetailPage {
+  readonly store = inject(AppStore);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly service = inject(InvestmentService);
@@ -104,7 +106,7 @@ export class InvestmentDetailPage {
   readonly movementTypes = Object.entries(INVESTMENT_MOVEMENT_LABELS) as [InvestmentMovementType, string][];
   readonly saving = signal(false);
 
-  readonly item = computed(() => this.service.investments().find((i) => i.id === this.id) ?? null);
+  readonly item = computed(() => this.store.rawState().investments.find((i) => i.id === this.id) ?? null);
   readonly isQuoted = computed(() => QUOTED.includes(this.item()?.type ?? ''));
 
   readonly profit = computed(() => {
@@ -165,18 +167,18 @@ export class InvestmentDetailPage {
   });
 
   readonly movements = computed(() =>
-    this.service
-      .movements()
-      .filter((m) => m.investment_id === this.id)
+    this.store
+      .rawState()
+      .investment_movements.filter((m) => m.investment_id === this.id)
       .sort((a, b) => b.date.localeCompare(a.date) || b.created_at.localeCompare(a.created_at)),
   );
 
   readonly bankNames = computed(() => new Map(this.banks.banks().map((b) => [b.id, b.name])));
 
   readonly history = computed(() =>
-    this.service
-      .valuations()
-      .filter((v) => v.investment_id === this.id)
+    this.store
+      .rawState()
+      .investment_valuations.filter((v) => v.investment_id === this.id)
       .sort((a, b) => a.date.localeCompare(b.date)),
   );
 

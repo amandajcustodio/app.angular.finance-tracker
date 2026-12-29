@@ -13,6 +13,7 @@ import { StatusBadgeComponent } from '../../../shared/components/status-badge/st
 import { BrlPipe } from '../../../core/utils/pipes';
 import { Bank } from '../../../core/models/bank.model';
 
+import { AppStore } from '../../../core/repositories/app-store';
 @Component({
   selector: 'app-banks-page',
   imports: [
@@ -33,6 +34,9 @@ export class BanksPage {
   private readonly confirm = inject(ConfirmService);
   private readonly toast = inject(ToastService);
   private readonly router = inject(Router);
+  readonly store = inject(AppStore);
+  /** Com o filtro em "Todos", mostra de quem é cada registro. */
+  readonly showHolder = computed(() => this.store.holders().length > 0 && this.store.holderFilter() === 'all');
   readonly showInactive = signal(false);
   readonly banks = computed(() =>
     this.bankService.banks().filter((bank) => this.showInactive() || bank.active),

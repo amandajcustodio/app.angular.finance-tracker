@@ -5,6 +5,16 @@ import { BankService } from './bank.service';
 import { ExpenseService } from './expense.service';
 import { IncomeService } from './income.service';
 import { UpcomingDueItem } from '../models/view-models';
+import { AppStore } from '../repositories/app-store';
+
+export interface HolderTotals {
+  id: string | null;
+  name: string;
+  balance: number;
+  pendingIncome: number;
+  pendingExpenses: number;
+  projected: number;
+}
 
 export type PeriodPreset =
   | 'this_month'
@@ -35,6 +45,7 @@ export class DashboardService {
   private readonly banks = inject(BankService);
   private readonly expenses = inject(ExpenseService);
   private readonly incomes = inject(IncomeService);
+  private readonly store = inject(AppStore);
 
   readonly preset = signal<PeriodPreset>('this_month');
   readonly customRange = signal<DateRange | null>(null);
@@ -64,6 +75,55 @@ export class DashboardService {
       )
       .reduce((sum, view) => addMoney(sum, view.installment.amount), 0),
   );
+
+  /**
+   * Totais por pessoa e da conta conjunta no período (sempre sobre todos os dados,
+   * independentemente do filtro da barra superior).
+   */
+  readonly byHolder = computed<HolderTotals[]>(() => {
+    const s = this.store.rawState();
+    const { start, end } = this.range();
+    const holders = this.store.holders();
+    if (!holders.length) {
+      return [];
+    }
+    const expenseHolder = new Map(s.expenses.filter((e) => e.active).map((e) => [e.id, e.holder_id ?? null]));
+    const incomeHolder = new Map(s.incomes.filter((i) => i.active).map((i) => [i.id, i.holder_id ?? null]));
+    const keys: { id: string | null; name: string }[] = [...holders.map((h) => ({ id: h.id, name: h.name })), { id: null, name: 'Conjunta' }];
+    return keys
+      .map(({ id, name }) => {
+        const balance = s.banks
+          .filter((b) => b.active && (b.holder_id ?? null) === id)
+          .reduce((sum, b) => addMoney(sum, b.current_balance), 0);
+        const pendingIncome = s.income_installments
+          .filter(
+            (p) =>
+              p.status === 'pending' &&
+              incomeHolder.has(p.income_id) &&
+              incomeHolder.get(p.income_id) === id &&
+              isDateInRange(p.due_date, start, end),
+          )
+          .reduce((sum, p) => addMoney(sum, p.amount), 0);
+        const pendingExpenses = s.expense_installments
+          .filter(
+            (p) =>
+              p.status === 'pending' &&
+              expenseHolder.has(p.expense_id) &&
+              expenseHolder.get(p.expense_id) === id &&
+              isDateInRange(p.due_date, start, end),
+          )
+          .reduce((sum, p) => addMoney(sum, p.amount), 0);
+        return {
+          id,
+          name,
+          balance,
+          pendingIncome,
+          pendingExpenses,
+          projected: subtractMoney(addMoney(balance, pendingIncome), pendingExpenses),
+        };
+      })
+      .filter((t) => t.id !== null || t.balance || t.pendingIncome || t.pendingExpenses);
+  });
 
   readonly projectedBalance = computed(() =>
     subtractMoney(addMoney(this.currentBalance(), this.pendingIncome()), this.pendingExpenses()),

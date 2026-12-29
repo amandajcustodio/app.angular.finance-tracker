@@ -65,7 +65,12 @@
                   (change)="onCheck(view, $event.checked)"
                 />
               </td>
-              <td data-label="Nome"><button class="link" type="button" (click)="open(view)">{{ view.income.name }}</button></td>
+              <td data-label="Nome">
+                <button class="link" type="button" (click)="open(view)">{{ view.income.name }}</button>
+                @if (showHolder()) {
+                  <span class="row-tags"><span class="person-tag">{{ store.holderName(view.income.holder_id) }}</span></span>
+                }
+              </td>
               <td data-label="Categoria">{{ view.category?.name || '—' }}</td>
               <td data-label="Parcela">
                 <app-installment-badge [current]="view.installment.installment_number" [total]="view.income.installment_count" />

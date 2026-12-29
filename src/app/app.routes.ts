@@ -37,6 +37,14 @@ export const routes: Routes = [
           import('./features/investments/investments.routes').then((m) => m.INVESTMENT_ROUTES),
       },
       {
+        path: 'planning',
+        loadChildren: () => import('./features/planning/planning.routes').then((m) => m.PLANNING_ROUTES),
+      },
+      {
+        path: 'people',
+        loadComponent: () => import('./features/holders/holders.page').then((m) => m.HoldersPage),
+      },
+      {
         path: 'banks',
         loadChildren: () => import('./features/banks/banks.routes').then((m) => m.BANK_ROUTES),
       },

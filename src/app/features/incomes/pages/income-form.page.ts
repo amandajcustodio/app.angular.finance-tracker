@@ -14,6 +14,8 @@ import { PageHeaderComponent } from '../../../shared/components/page-header/page
 import { FinancialEntryType, FinancialFrequency } from '../../../core/models/financial.types';
 import { fromJsDate, toDateOnlyString, todayDate } from '../../../core/utils/date.utils';
 import { DirtyComponent } from '../../../core/guards/unsaved-changes.guard';
+import { AppStore } from '../../../core/repositories/app-store';
+import { HolderSelectComponent } from '../../../shared/components/holder-select/holder-select.component';
 
 @Component({
   selector: 'app-income-form-page',
@@ -27,6 +29,7 @@ import { DirtyComponent } from '../../../core/guards/unsaved-changes.guard';
     MatSelectModule,
     CategorySelectComponent,
     PageHeaderComponent,
+    HolderSelectComponent,
   ],
   templateUrl: './income-form.page.html',
 })
@@ -36,6 +39,7 @@ export class IncomeFormPage implements DirtyComponent {
   private readonly toast = inject(ToastService);
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
+  private readonly store = inject(AppStore);
   readonly saving = signal(false);
   readonly editId = this.route.snapshot.paramMap.get('id');
   readonly isEdit = !!this.editId && !!this.route.snapshot.routeConfig?.path?.includes('edit');
@@ -48,6 +52,7 @@ export class IncomeFormPage implements DirtyComponent {
     first_due_date: [new Date(todayDate().year, todayDate().month - 1, todayDate().day), Validators.required],
     installment_count: [1, [Validators.required, Validators.min(1)]],
     frequency: this.fb.control<FinancialFrequency | null>('monthly'),
+    holder_id: this.fb.control<string | null>(this.store.defaultHolderId()),
     notes: [''],
   });
 
@@ -59,7 +64,7 @@ export class IncomeFormPage implements DirtyComponent {
 
   constructor() {
     if (this.isEdit && this.editId) {
-      const income = this.incomeService.incomes().find((item) => item.id === this.editId);
+      const income = this.store.rawState().incomes.find((item) => item.id === this.editId);
       if (income) {
         this.form.patchValue({
           name: income.name,
@@ -68,6 +73,7 @@ export class IncomeFormPage implements DirtyComponent {
           total_amount: income.total_amount,
           installment_count: income.installment_count,
           frequency: income.frequency,
+          holder_id: income.holder_id ?? null,
           notes: income.notes ?? '',
         });
         this.form.controls.total_amount.disable();
@@ -95,6 +101,7 @@ export class IncomeFormPage implements DirtyComponent {
           category_id: raw.category_id!,
           type: raw.type,
           frequency: raw.frequency,
+          holder_id: raw.holder_id,
           notes: raw.notes || null,
         })
         .subscribe({
@@ -119,6 +126,7 @@ export class IncomeFormPage implements DirtyComponent {
         first_due_date: toDateOnlyString(fromJsDate(raw.first_due_date)),
         installment_count: raw.installment_count,
         frequency: raw.type === 'fixed' ? (raw.frequency ?? 'monthly') : raw.frequency,
+        holder_id: raw.holder_id,
         notes: raw.notes || null,
       })
       .subscribe({

@@ -46,6 +46,8 @@
       </mat-select>
     </mat-form-field>
   }
+  <app-holder-select [control]="form.controls.holder_id" />
+
   <mat-form-field class="span-2">
     <mat-label>Observações</mat-label>
     <textarea matInput rows="3" formControlName="notes"></textarea>
