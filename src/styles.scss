@@ -391,6 +391,8 @@ input[type='number'] {
   max-width: 640px;
 }
 
+.inline-form.with-holder { grid-template-columns: minmax(0, 1fr) minmax(0, 220px) auto; max-width: 860px; }
+
 .span-2 { grid-column: 1 / -1; }
 
 /* Título de seção dentro de um .form-grid */
@@ -617,7 +619,7 @@ td.cell-actions { width: 1%; text-align: right; }
 @media (max-width: 720px) {
   .card { padding: var(--space-4); }
   .content > :not(router-outlet) { gap: var(--space-4); }
-  .form-grid, .inline-form { grid-template-columns: minmax(0, 1fr); }
+  .form-grid, .inline-form, .inline-form.with-holder { grid-template-columns: minmax(0, 1fr); }
   .inline-form > button { width: 100%; }
   .form-actions { flex-direction: column-reverse; align-items: stretch; }
   .form-actions > * { width: 100%; }
@@ -660,3 +662,40 @@ html.dark .wordmark { color: #2FD39A; }
 html.dark .wordmark b { color: #F7F6F2; }
 html:not(.dark) .dark-only,
 html.dark .light-only { display: none !important; }
+
+/* Marcador de opção escolhida em menus (ex.: filtro de pessoa) */
+.mat-mdc-menu-item .check { display: inline-flex; width: 20px; margin-right: var(--space-2); }
+
+/* Pessoa / evento de um lançamento nas listas */
+.row-tags { display: flex; flex-wrap: wrap; gap: var(--space-1); margin-top: 2px; }
+.person-tag {
+  display: inline-flex; align-items: center; height: 18px; padding: 0 6px;
+  border-radius: 999px; background: var(--surface-muted); color: var(--text-secondary);
+  font-size: 0.6875rem; font-weight: 600; white-space: nowrap;
+}
+.person-tag.event { background: var(--pending-soft); color: var(--warning); }
+
+/* Filtro de pessoa na barra superior (Todos / cada pessoa / Conjunta) */
+.holder-filter {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  height: 36px;
+  padding: 0 var(--space-3);
+  margin-right: var(--space-2);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--text-primary);
+  font: inherit;
+  font-size: 0.875rem;
+  font-weight: 500;
+  cursor: pointer;
+  max-width: 200px;
+}
+.holder-filter span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.holder-filter svg { flex: none; color: var(--text-secondary); }
+.holder-filter:hover { background: var(--surface-muted); }
+.holder-filter:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+.holder-filter.filtered { border-color: var(--text-primary); }
+.holder-filter.filtered svg { color: var(--text-primary); }

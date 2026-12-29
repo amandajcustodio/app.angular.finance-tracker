@@ -163,7 +163,15 @@
                 <input matInput type="number" step="any" inputmode="decimal" formControlName="quantity" />
               </mat-form-field>
             }
-            <app-bank-select label="Banco (opcional)" [control]="movementForm.controls.bank_id" />
+            <mat-form-field>
+              <mat-label>{{ movementType() === 'contribution' ? 'Origem do dinheiro' : 'Destino do dinheiro' }}</mat-label>
+              <mat-select formControlName="bank_id">
+                <mat-option [value]="NO_BANK">Nenhuma (só na carteira)</mat-option>
+                @for (bank of activeBanks(); track bank.id) {
+                  <mat-option [value]="bank.id">{{ bank.name }}</mat-option>
+                }
+              </mat-select>
+            </mat-form-field>
             <p class="flow-hint">{{ flowHint() }}</p>
             <mat-form-field>
               <mat-label>Observação</mat-label>

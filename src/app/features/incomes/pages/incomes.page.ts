@@ -26,6 +26,7 @@ import { SettleDialogComponent, SettleDialogResult } from '../../../shared/compo
 import { FinancialEntryType } from '../../../core/models/financial.types';
 import { SkeletonComponent } from '../../../shared/components/skeleton/skeleton.component';
 
+import { AppStore } from '../../../core/repositories/app-store';
 @Component({
   selector: 'app-incomes-page',
   imports: [
@@ -55,6 +56,9 @@ export class IncomesPage {
   private readonly confirm = inject(ConfirmService);
   private readonly dialog = inject(MatDialog);
   private readonly router = inject(Router);
+  readonly store = inject(AppStore);
+  /** Com o filtro em "Todos", mostra de quem é cada registro. */
+  readonly showHolder = computed(() => this.store.holders().length > 0 && this.store.holderFilter() === 'all');
   readonly categories = inject(CategoryService).categories;
   readonly loading = signal(true);
   readonly search = signal('');

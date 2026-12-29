@@ -17,7 +17,7 @@ import {
   LucideTrendingUp,
   LucideWallet,
 } from '@lucide/angular';
-import { Investment, InvestmentGoal, InvestmentType } from '../../../core/models/investment.model';
+import { Investment, InvestmentType } from '../../../core/models/investment.model';
 import { BankService } from '../../../core/services/bank.service';
 import { ConfirmService } from '../../../core/services/confirm.service';
 import { InvestmentService } from '../../../core/services/investment.service';
@@ -32,7 +32,7 @@ import { EmptyStateComponent } from '../../../shared/components/empty-state/empt
 import { PageHeaderComponent } from '../../../shared/components/page-header/page-header.component';
 import { StatCardComponent } from '../../../shared/components/stat-card/stat-card.component';
 import { StatusBadgeComponent } from '../../../shared/components/status-badge/status-badge.component';
-import { GoalDialogComponent, TargetsDialogComponent } from './planning-dialogs.component';
+import { TargetsDialogComponent } from './targets-dialog.component';
 import { UpdateValueDialogComponent } from './update-value-dialog.component';
 
 const PALETTE = ['#3d8b6e', '#6b8cae', '#d4a373', '#8aa37a', '#b0a3d4', '#c97878', '#5fa8a0', '#c9a94e', '#9aa58e'];
@@ -107,7 +107,7 @@ interface InvestmentView {
     .goal {
       text-align: left; display: flex; flex-direction: column; gap: var(--space-2);
       padding: var(--space-4); border: 1px solid var(--border); border-radius: var(--radius-sm);
-      background: var(--surface); cursor: pointer; font: inherit; color: inherit;
+      background: var(--surface); cursor: pointer; font: inherit; color: inherit; text-decoration: none;
     }
     .goal:hover { border-color: var(--border-strong); }
     .goal:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
@@ -117,6 +117,7 @@ interface InvestmentView {
     .bar div { height: 100%; border-radius: inherit; background: var(--primary); transition: width 0.3s; }
     .goal small { color: var(--text-secondary); font-size: 0.8125rem; }
     .goal-empty { margin: 0; color: var(--text-secondary); font-size: 0.875rem; }
+    .goal-empty a { color: var(--primary); }
     tr.inactive td { opacity: 0.6; }
     @media (max-width: 1100px) {
       .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -243,10 +244,6 @@ export class InvestmentsPage {
 
   edit(view: InvestmentView): void {
     void this.router.navigate(['/investments', view.item.id, 'edit']);
-  }
-
-  openGoal(goal: InvestmentGoal | null): void {
-    this.dialog.open(GoalDialogComponent, { data: goal, width: '440px' });
   }
 
   openTargets(): void {

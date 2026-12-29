@@ -25,6 +25,9 @@
         </div>
         <dl class="entity-details">
           <div><dt>Banco</dt><dd>{{ bankName(card.bank_id) }}</dd></div>
+          @if (store.holders().length) {
+            <div><dt>Titular</dt><dd>{{ store.holderName(card.holder_id) }}</dd></div>
+          }
           <div><dt>Fechamento</dt><dd>{{ card.closing_day ? 'Dia ' + card.closing_day : '—' }}</dd></div>
           <div><dt>Vencimento</dt><dd>{{ card.due_day ? 'Dia ' + card.due_day : '—' }}</dd></div>
         </dl>

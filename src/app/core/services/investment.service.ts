@@ -15,6 +15,7 @@ import {
 import { AppStore } from '../repositories/app-store';
 import { daysBetween } from '../utils/investment.utils';
 import { todayIsoDate } from '../utils/date.utils';
+import { monthlyNeeded, monthlyRate, monthStart, monthsToReach, monthsUntil } from '../utils/planning.utils';
 
 /** Dados descritivos (editáveis a qualquer momento). */
 export interface InvestmentDetails {
@@ -23,6 +24,7 @@ export interface InvestmentDetails {
   bank_id: string | null;
   institution_name: string | null;
   goal_id: string | null;
+  holder_id: string | null;
   start_date: string;
   maturity_date: string | null;
   indexer: InvestmentIndexer | null;
@@ -57,6 +59,9 @@ export interface GoalPayload {
   name: string;
   target_amount: number;
   target_date: string | null;
+  saved_amount: number;
+  monthly_contribution: number | null;
+  expected_rate: number | null;
 }
 
 export interface InvestmentSummary {
@@ -70,11 +75,20 @@ export interface InvestmentSummary {
 
 export interface GoalProgress {
   goal: InvestmentGoal;
+  /** Valor já guardado + valor atual dos investimentos vinculados. */
   current: number;
+  /** Só a parte dos investimentos vinculados. */
+  invested: number;
   percent: number;
   missing: number;
-  /** Aporte mensal necessário para chegar lá no prazo (sem considerar rendimento). */
+  /** Aporte mensal necessário para chegar lá no prazo (considerando a rentabilidade esperada). */
   monthlyNeeded: number | null;
+  /** Meses até atingir no ritmo atual (aporte planejado + rentabilidade); null = não atinge. */
+  monthsToReach: number | null;
+  /** Mês previsto (AAAA-MM-01) em que a meta é atingida. */
+  reachMonth: string | null;
+  /** No ritmo atual chega antes do prazo? null = sem prazo. */
+  onTrack: boolean | null;
   count: number;
 }
 
@@ -140,19 +154,30 @@ export class InvestmentService {
     const today = todayIsoDate();
     return this.goals().map((goal) => {
       const linked = this.active().filter((item) => item.goal_id === goal.id);
-      const current = linked.reduce((sum, item) => sum + item.current_value, 0);
+      const invested = linked.reduce((sum, item) => sum + item.current_value, 0);
+      const current = invested + (goal.saved_amount ?? 0);
       const missing = Math.max(0, goal.target_amount - current);
-      let monthlyNeeded: number | null = null;
+      const rate = monthlyRate(goal.expected_rate);
+      const monthly = goal.monthly_contribution ?? 0;
+      let needed: number | null = null;
       if (goal.target_date && missing > 0) {
-        const months = Math.max(1, Math.ceil(daysBetween(today, goal.target_date) / 30.44));
-        monthlyNeeded = missing / months;
+        needed = monthlyNeeded(current, goal.target_amount, rate, Math.max(1, monthsUntil(today, goal.target_date)));
       }
+      const months = monthsToReach(current, goal.target_amount, monthly, rate);
+      const reachMonth = months === null ? null : monthStart(today, months);
       return {
         goal,
         current,
+        invested,
         percent: Math.min(100, (current / goal.target_amount) * 100),
         missing,
-        monthlyNeeded,
+        monthlyNeeded: needed,
+        monthsToReach: months,
+        reachMonth,
+        onTrack:
+          !goal.target_date || missing <= 0
+            ? null
+            : reachMonth !== null && reachMonth <= monthStart(goal.target_date, 0),
         count: linked.length,
       };
     });

@@ -10,6 +10,7 @@ import { MatDialog } from '@angular/material/dialog';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatMenuModule } from '@angular/material/menu';
+import { MatSelectModule } from '@angular/material/select';
 import { LucideEllipsis, LucidePencil, LucideRefreshCw, LucideTrash2 } from '@lucide/angular';
 import { InvestmentMovement, InvestmentMovementType } from '../../../core/models/investment.model';
 import { BankService } from '../../../core/services/bank.service';
@@ -26,7 +27,6 @@ import {
   INVESTMENT_TYPE_LABELS,
 } from '../../../core/utils/labels';
 import { BrDatePipe, BrlPipe } from '../../../core/utils/pipes';
-import { BankSelectComponent } from '../../../shared/components/bank-select/bank-select.component';
 import { ChartBlockComponent } from '../../../shared/components/chart-block/chart-block.component';
 import { EmptyStateComponent } from '../../../shared/components/empty-state/empty-state.component';
 import { PageHeaderComponent } from '../../../shared/components/page-header/page-header.component';
@@ -34,6 +34,9 @@ import { StatusBadgeComponent } from '../../../shared/components/status-badge/st
 import { UpdateValueDialogComponent } from './update-value-dialog.component';
 
 const QUOTED = ['stocks', 'reits', 'crypto'];
+
+import { AppStore } from '../../../core/repositories/app-store';
+const NO_BANK = '__none__';
 
 @Component({
   selector: 'app-investment-detail-page',
@@ -53,7 +56,7 @@ const QUOTED = ['stocks', 'reits', 'crypto'];
     LucideTrash2,
     BrDatePipe,
     BrlPipe,
-    BankSelectComponent,
+    MatSelectModule,
     ChartBlockComponent,
     EmptyStateComponent,
     PageHeaderComponent,
@@ -88,6 +91,7 @@ const QUOTED = ['stocks', 'reits', 'crypto'];
   `,
 })
 export class InvestmentDetailPage {
+  readonly store = inject(AppStore);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly service = inject(InvestmentService);
@@ -104,7 +108,7 @@ export class InvestmentDetailPage {
   readonly movementTypes = Object.entries(INVESTMENT_MOVEMENT_LABELS) as [InvestmentMovementType, string][];
   readonly saving = signal(false);
 
-  readonly item = computed(() => this.service.investments().find((i) => i.id === this.id) ?? null);
+  readonly item = computed(() => this.store.rawState().investments.find((i) => i.id === this.id) ?? null);
   readonly isQuoted = computed(() => QUOTED.includes(this.item()?.type ?? ''));
 
   readonly profit = computed(() => {
@@ -165,18 +169,18 @@ export class InvestmentDetailPage {
   });
 
   readonly movements = computed(() =>
-    this.service
-      .movements()
-      .filter((m) => m.investment_id === this.id)
+    this.store
+      .rawState()
+      .investment_movements.filter((m) => m.investment_id === this.id)
       .sort((a, b) => b.date.localeCompare(a.date) || b.created_at.localeCompare(a.created_at)),
   );
 
   readonly bankNames = computed(() => new Map(this.banks.banks().map((b) => [b.id, b.name])));
 
   readonly history = computed(() =>
-    this.service
-      .valuations()
-      .filter((v) => v.investment_id === this.id)
+    this.store
+      .rawState()
+      .investment_valuations.filter((v) => v.investment_id === this.id)
       .sort((a, b) => a.date.localeCompare(b.date)),
   );
 
@@ -232,26 +236,25 @@ export class InvestmentDetailPage {
     date: this.fb.control<Date | null>(new Date(), Validators.required),
     amount: this.fb.control<number | null>(null, [Validators.required, Validators.min(0.01)]),
     quantity: this.fb.control<number | null>(null, [Validators.min(0)]),
-    bank_id: this.fb.control<string | null>(null),
+    /** Banco de origem/destino do dinheiro; NO_BANK = só registra na carteira. */
+    bank_id: this.fb.nonNullable.control<string>(NO_BANK),
     notes: this.fb.nonNullable.control('', Validators.maxLength(300)),
   });
   private readonly movementValue = toSignal(this.movementForm.valueChanges, {
     initialValue: this.movementForm.getRawValue(),
   });
   readonly movementType = computed(() => this.movementValue().type ?? 'contribution');
-  readonly movementBank = computed(() => this.movementValue().bank_id ?? null);
+  readonly movementBank = computed(() => {
+    const bank = this.movementValue().bank_id;
+    return bank && bank !== NO_BANK ? bank : null;
+  });
+  readonly NO_BANK = NO_BANK;
+  readonly activeBanks = computed(() => this.banks.banks().filter((b) => b.active));
   readonly maxDate = new Date();
-
-  constructor() {
-    const item = this.item();
-    if (item?.bank_id) {
-      this.movementForm.controls.bank_id.setValue(item.bank_id);
-    }
-  }
 
   flowHint(): string {
     if (!this.movementBank()) {
-      return 'Sem banco: registra só na carteira, sem mexer em saldo.';
+      return 'Sem origem: registra só na carteira, sem mexer no saldo de nenhum banco.';
     }
     return this.movementType() === 'contribution'
       ? 'Gera uma saída no extrato do banco escolhido.'
@@ -272,7 +275,7 @@ export class InvestmentDetailPage {
         date: toDateOnlyString(fromJsDate(v.date!)),
         amount: v.amount!,
         quantity: this.isQuoted() && v.type !== 'income' ? v.quantity || null : null,
-        bank_id: v.bank_id,
+        bank_id: v.bank_id === NO_BANK ? null : v.bank_id,
         notes: v.notes.trim() || null,
       })
       .subscribe({

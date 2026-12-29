@@ -270,3 +270,4 @@ nav a:focus-visible { outline: 2px solid var(--primary); outline-offset: -2px; }
 .sec-investments { --primary: var(--c-investments); --primary-soft: var(--c-investments-soft); }
 .sec-transactions { --primary: var(--c-transactions); --primary-soft: var(--c-transactions-soft); }
 nav a[class*='sec-'] svg { color: var(--primary); }
+

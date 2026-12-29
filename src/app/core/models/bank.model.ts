@@ -8,4 +8,6 @@ export interface Bank {
   active: boolean;
   user_id: string;
   pluggy_account_id?: string | null;
+  pluggy_integration_id?: string | null;
+  holder_id: string | null;
 }

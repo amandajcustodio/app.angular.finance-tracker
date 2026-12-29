@@ -15,6 +15,12 @@
     <div><span>Tipo</span><strong>{{ expense.type | entryTypeLabel }}</strong></div>
     <div><span>Parcelas</span><strong>{{ expense.installment_count }}</strong></div>
     <div><span>Periodicidade</span><strong>{{ expense.frequency | frequencyLabel }}</strong></div>
+    @if (store.holders().length) {
+      <div><span>Pessoa</span><strong>{{ store.holderName(expense.holder_id) }}</strong></div>
+    }
+    @if (event(); as ev) {
+      <div><span>Evento</span><strong><a class="event-link" [routerLink]="['/planning/events', ev.id]">{{ ev.name }}</a></strong></div>
+    }
   </section>
 
   <div class="split">

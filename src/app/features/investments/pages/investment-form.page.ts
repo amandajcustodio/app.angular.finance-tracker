@@ -27,6 +27,8 @@ import {
   INVESTMENT_TYPE_LABELS,
 } from '../../../core/utils/labels';
 import { BankSelectComponent } from '../../../shared/components/bank-select/bank-select.component';
+import { HolderSelectComponent } from '../../../shared/components/holder-select/holder-select.component';
+import { AppStore } from '../../../core/repositories/app-store';
 import { PageHeaderComponent } from '../../../shared/components/page-header/page-header.component';
 
 const toJsDate = (value: string) => {
@@ -55,6 +57,7 @@ const EXEMPTABLE: InvestmentType[] = ['fixed_income', 'funds', 'other'];
     MatSelectModule,
     MatSlideToggleModule,
     BankSelectComponent,
+    HolderSelectComponent,
     PageHeaderComponent,
   ],
   templateUrl: './investment-form.page.html',
@@ -69,6 +72,7 @@ export class InvestmentFormPage implements DirtyComponent {
   private readonly toast = inject(ToastService);
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
+  private readonly store = inject(AppStore);
 
   readonly id = this.route.snapshot.paramMap.get('id');
   readonly saving = signal(false);
@@ -86,6 +90,7 @@ export class InvestmentFormPage implements DirtyComponent {
     bank_id: this.fb.control<string | null>(null),
     institution_name: this.fb.nonNullable.control('', Validators.maxLength(80)),
     goal_id: this.fb.control<string | null>(null),
+    holder_id: this.fb.control<string | null>(this.store.defaultHolderId()),
     // Só no cadastro: custo e posição mudam depois por aportes e resgates.
     invested_amount: this.fb.control<number | null>(null, [Validators.min(0.01)]),
     current_value: this.fb.control<number | null>(null, [Validators.min(0)]),
@@ -131,7 +136,7 @@ export class InvestmentFormPage implements DirtyComponent {
 
   constructor() {
     if (this.id) {
-      const item = this.service.investments().find((i) => i.id === this.id);
+      const item = this.store.rawState().investments.find((i) => i.id === this.id);
       if (item) {
         this.form.patchValue({
           ...item,
@@ -185,6 +190,7 @@ export class InvestmentFormPage implements DirtyComponent {
       bank_id: v.bank_id,
       institution_name: v.bank_id ? null : v.institution_name.trim() || null,
       goal_id: v.goal_id,
+      holder_id: v.holder_id,
       start_date: start,
       maturity_date: maturity,
       indexer: this.isRated() ? v.indexer : null,

@@ -16,6 +16,7 @@
     <input matInput type="number" step="0.01" formControlName="limit" />
   </mat-form-field>
   <app-bank-select [control]="form.controls.bank_id" />
+  <app-holder-select [control]="form.controls.holder_id" label="Titular" />
   <mat-form-field>
     <mat-label>Dia de fechamento</mat-label>
     <input matInput type="number" formControlName="closing_day" />

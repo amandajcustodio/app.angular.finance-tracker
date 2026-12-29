@@ -88,6 +88,16 @@
               </td>
               <td data-label="Nome">
                 <button class="link" type="button" (click)="open(view)">{{ view.expense.name }}</button>
+                @if (showHolder() || view.expense.event_id) {
+                  <span class="row-tags">
+                    @if (showHolder()) {
+                      <span class="person-tag">{{ store.holderName(view.expense.holder_id) }}</span>
+                    }
+                    @if (view.expense.event_id) {
+                      <span class="person-tag event">{{ eventName(view.expense.event_id) }}</span>
+                    }
+                  </span>
+                }
               </td>
               <td data-label="Categoria">{{ view.category?.name || '—' }}</td>
               <td data-label="Parcela">

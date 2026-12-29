@@ -8,10 +8,20 @@ import { BankService } from '../../../core/services/bank.service';
 import { ToastService } from '../../../core/services/toast.service';
 import { PageHeaderComponent } from '../../../shared/components/page-header/page-header.component';
 import { DirtyComponent } from '../../../core/guards/unsaved-changes.guard';
+import { AppStore } from '../../../core/repositories/app-store';
+import { HolderSelectComponent } from '../../../shared/components/holder-select/holder-select.component';
 
 @Component({
   selector: 'app-bank-form-page',
-  imports: [ReactiveFormsModule, RouterLink, MatButtonModule, MatFormFieldModule, MatInputModule, PageHeaderComponent],
+  imports: [
+    ReactiveFormsModule,
+    RouterLink,
+    MatButtonModule,
+    MatFormFieldModule,
+    MatInputModule,
+    PageHeaderComponent,
+    HolderSelectComponent,
+  ],
   template: `
     <app-page-header title="Novo banco" [breadcrumbs]="[{ label: 'Bancos', path: '/banks' }, { label: 'Novo' }]" />
     <form class="card form-card form-grid" [formGroup]="form" (ngSubmit)="submit()">
@@ -23,6 +33,7 @@ import { DirtyComponent } from '../../../core/guards/unsaved-changes.guard';
         <mat-label>Saldo inicial</mat-label>
         <input matInput type="number" step="0.01" formControlName="initial_balance" />
       </mat-form-field>
+      <app-holder-select [control]="form.controls.holder_id" label="Titular" />
       <div class="form-actions">
         <a mat-button routerLink="/banks">Cancelar</a>
         <button mat-flat-button type="submit" [disabled]="form.invalid || saving()">
@@ -41,6 +52,7 @@ export class BankFormPage implements DirtyComponent {
   readonly form = this.fb.nonNullable.group({
     name: ['', [Validators.required, Validators.minLength(2)]],
     initial_balance: [0, [Validators.min(0)]],
+    holder_id: this.fb.control<string | null>(inject(AppStore).defaultHolderId()),
   });
 
   hasUnsavedChanges(): boolean {

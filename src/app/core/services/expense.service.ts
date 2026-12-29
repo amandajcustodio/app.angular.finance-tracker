@@ -19,6 +19,8 @@ export interface CreateExpensePayload {
   frequency: FinancialFrequency | null;
   credit_card_id: string | null;
   notes: string | null;
+  holder_id: string | null;
+  event_id: string | null;
 }
 
 export interface UpdateExpensePayload {
@@ -28,6 +30,8 @@ export interface UpdateExpensePayload {
   credit_card_id?: string | null;
   frequency?: FinancialFrequency | null;
   notes?: string | null;
+  holder_id?: string | null;
+  event_id?: string | null;
 }
 
 export interface UpdateInstallmentPayload {
@@ -116,7 +120,8 @@ export class ExpenseService {
   }
 
   getViewsByExpenseId(expenseId: string): ExpenseInstallmentView[] {
-    return this.buildViews(true).filter((view) => view.expense.id === expenseId);
+    // Detalhe de um lançamento: enxerga tudo, mesmo fora do filtro de pessoa.
+    return this.buildViews(true, this.store.rawState()).filter((view) => view.expense.id === expenseId);
   }
 
   private applyAndFind(changes: StateChanges, installmentId: string): ExpenseInstallment {
@@ -124,8 +129,7 @@ export class ExpenseService {
     return this.store.expenseInstallments().find((item) => item.id === installmentId)!;
   }
 
-  private buildViews(includeInactive = false): ExpenseInstallmentView[] {
-    const state = this.store.state();
+  private buildViews(includeInactive = false, state = this.store.state()): ExpenseInstallmentView[] {
     const expenses = new Map(state.expenses.map((e) => [e.id, e]));
     const categories = new Map(state.categories.map((c) => [c.id, c]));
     const cards = new Map(state.credit_cards.map((c) => [c.id, c]));

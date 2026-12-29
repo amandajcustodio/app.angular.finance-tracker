@@ -10,6 +10,7 @@ import {
   LucideTrendingUp,
   LucideTrendingDown,
   LucidePiggyBank,
+  LucideFlag,
 } from '@lucide/angular';
 import {
   DashboardService,
@@ -24,6 +25,8 @@ import { PageHeaderComponent } from '../../../shared/components/page-header/page
 import { StatCardComponent } from '../../../shared/components/stat-card/stat-card.component';
 import { StatusBadgeComponent } from '../../../shared/components/status-badge/status-badge.component';
 import { EmptyStateComponent } from '../../../shared/components/empty-state/empty-state.component';
+import { AppStore } from '../../../core/repositories/app-store';
+import { EventService } from '../../../core/services/event.service';
 import { ChartBlockComponent } from '../../../shared/components/chart-block/chart-block.component';
 import { BrDatePipe, BrlPipe } from '../../../core/utils/pipes';
 import { expenseStatusLabel, INCOME_STATUS_LABELS } from '../../../core/utils/labels';
@@ -51,6 +54,7 @@ const cssVar = (name: string, fallback: string) =>
     LucideTrendingUp,
     LucideTrendingDown,
     LucidePiggyBank,
+    LucideFlag,
   ],
   templateUrl: './dashboard.page.html',
   styleUrl: './dashboard.page.scss',
@@ -61,6 +65,14 @@ export class DashboardPage {
   readonly chartTick = signal(0);
   private readonly theme = inject(ThemeService);
   private readonly investments = inject(InvestmentService);
+  readonly store = inject(AppStore);
+  private readonly events = inject(EventService);
+  /** Totais por pessoa: só faz sentido com o filtro em "Todos". */
+  readonly showByHolder = computed(() => this.store.holderFilter() === 'all' && this.dashboard.byHolder().length > 1);
+  readonly nextEvents = computed(() => {
+    const today = todayIsoDate();
+    return this.events.activeSummaries().filter((s) => s.event.date >= today).slice(0, 4);
+  });
   readonly hasInvestments = computed(() => this.investments.active().length > 0);
   readonly invested = this.investments.summary;
   /** Patrimônio = saldo das contas + valor atual dos investimentos. */

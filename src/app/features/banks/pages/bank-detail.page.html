@@ -9,13 +9,14 @@
   </section>
   <section class="card">
     <h2>Dados da conta</h2>
-    <form class="inline-form" [formGroup]="form" (ngSubmit)="saveName()">
+    <form class="inline-form" [class.with-holder]="store.holders().length" [formGroup]="form" (ngSubmit)="saveName()">
       <mat-form-field>
         <mat-label>Nome</mat-label>
         <input matInput formControlName="name" />
       </mat-form-field>
+      <app-holder-select [control]="form.controls.holder_id" label="Titular" />
       <button mat-flat-button type="submit" [disabled]="form.invalid || saving()">
-        {{ saving() ? 'Salvando...' : 'Salvar nome' }}
+        {{ saving() ? 'Salvando...' : 'Salvar' }}
       </button>
     </form>
   </section>

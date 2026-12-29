@@ -3,18 +3,31 @@ import { Observable, switchMap, tap } from 'rxjs';
 import { ApiService } from '../http/api.service';
 import { AuthService } from './auth.service';
 
-export interface PluggyStatus {
-  configured: boolean;
-  client_id?: string;
-  item_ids?: string[];
-  consent_expires_at?: string | null;
-  last_sync_at?: string | null;
-  last_error?: string | null;
+/** Uma integração Meu Pluggy (credenciais de uma pessoa). O secret nunca volta da API. */
+export interface PluggyIntegration {
+  id: string;
+  name: string;
+  holder_id: string | null;
+  client_id: string;
+  item_ids: string[];
+  consent_expires_at: string | null;
+  last_sync_at: string | null;
+  last_error: string | null;
+}
+
+export interface PluggyIntegrationPayload {
+  name: string;
+  holder_id: string | null;
+  client_id: string;
+  client_secret?: string;
+  item_ids: string[];
 }
 
 export interface PluggyAccount {
   id: string;
   item_id: string;
+  integration_id: string;
+  integration_name: string;
   type: 'bank' | 'card';
   name: string;
   number: string | null;
@@ -22,11 +35,45 @@ export interface PluggyAccount {
   linked_id: string | null;
 }
 
+export interface PluggyAccounts {
+  accounts: PluggyAccount[];
+  /** Integrações que não responderam (as outras continuam listadas). */
+  errors: string[];
+}
+
 export interface SyncSummary {
   accounts: number;
   imported: number;
   reconciled: number;
   card_expenses: number;
+  /** Despesas/receitas criadas a partir das transações da conta. */
+  bank_entries?: number;
+  investments?: number;
+  errors: string[];
+}
+
+/** Conta Binance (chave somente leitura). A chave e o secret nunca voltam da API. */
+export interface BinanceIntegration {
+  id: string;
+  name: string;
+  holder_id: string | null;
+  api_key_last4: string;
+  last_sync_at: string | null;
+  last_error: string | null;
+}
+
+export interface BinanceIntegrationPayload {
+  name: string;
+  holder_id: string | null;
+  api_key?: string;
+  api_secret?: string;
+}
+
+export interface BinanceSyncSummary {
+  integrations: number;
+  created: number;
+  updated: number;
+  closed: number;
   errors: string[];
 }
 
@@ -35,31 +82,64 @@ export class IntegrationService {
   private readonly api = inject(ApiService);
   private readonly auth = inject(AuthService);
 
-  status(): Observable<PluggyStatus> {
-    return this.api.get<PluggyStatus>('/integrations/pluggy');
+  list(): Observable<PluggyIntegration[]> {
+    return this.api.get<PluggyIntegration[]>('/integrations/pluggy');
   }
 
-  save(data: { client_id: string; client_secret?: string; item_ids: string[] }): Observable<void> {
-    return this.api.put<void>('/integrations/pluggy', data);
+  create(data: PluggyIntegrationPayload): Observable<PluggyIntegration> {
+    return this.api.post<PluggyIntegration>('/integrations/pluggy', data);
   }
 
-  remove(): Observable<void> {
-    return this.api.delete<void>('/integrations/pluggy').pipe(switchMap(() => this.auth.loadData()));
+  update(id: string, data: Partial<PluggyIntegrationPayload>): Observable<PluggyIntegration> {
+    return this.api.patch<PluggyIntegration>(`/integrations/pluggy/${id}`, data);
   }
 
-  accounts(): Observable<PluggyAccount[]> {
-    return this.api.get<PluggyAccount[]>('/integrations/pluggy/accounts');
+  remove(id: string): Observable<void> {
+    return this.api.delete<void>(`/integrations/pluggy/${id}`).pipe(switchMap(() => this.auth.loadData()));
+  }
+
+  accounts(): Observable<PluggyAccounts> {
+    return this.api.get<PluggyAccounts>('/integrations/pluggy/accounts');
   }
 
   link(account: PluggyAccount, target: { target_id: string | null; create?: boolean }): Observable<void> {
     return this.api
-      .put<unknown>(`/integrations/pluggy/accounts/${account.id}`, { type: account.type, ...target })
+      .put<unknown>(`/integrations/pluggy/accounts/${account.id}`, {
+        integration_id: account.integration_id,
+        type: account.type,
+        ...target,
+      })
       .pipe(switchMap(() => this.auth.loadData()));
   }
 
   sync(): Observable<SyncSummary> {
     let summary: SyncSummary;
     return this.api.post<SyncSummary>('/integrations/pluggy/sync').pipe(
+      tap((s) => (summary = s)),
+      switchMap(() => this.auth.loadData()),
+      switchMap(async () => summary),
+    );
+  }
+
+  binanceList(): Observable<BinanceIntegration[]> {
+    return this.api.get<BinanceIntegration[]>('/integrations/binance');
+  }
+
+  binanceCreate(data: BinanceIntegrationPayload): Observable<BinanceIntegration> {
+    return this.api.post<BinanceIntegration>('/integrations/binance', data);
+  }
+
+  binanceUpdate(id: string, data: Partial<BinanceIntegrationPayload>): Observable<BinanceIntegration> {
+    return this.api.patch<BinanceIntegration>(`/integrations/binance/${id}`, data);
+  }
+
+  binanceRemove(id: string): Observable<void> {
+    return this.api.delete<void>(`/integrations/binance/${id}`).pipe(switchMap(() => this.auth.loadData()));
+  }
+
+  binanceSync(): Observable<BinanceSyncSummary> {
+    let summary: BinanceSyncSummary;
+    return this.api.post<BinanceSyncSummary>('/integrations/binance/sync').pipe(
       tap((s) => (summary = s)),
       switchMap(() => this.auth.loadData()),
       switchMap(async () => summary),

@@ -13,6 +13,7 @@ import {
   InvestmentTarget,
   InvestmentValuation,
 } from './investment.model';
+import { Holder, PlannedEvent } from './planning.model';
 
 /** Dados do usuário logado, carregados de GET /api/bootstrap e mantidos só em memória. */
 export interface AppState {
@@ -30,10 +31,14 @@ export interface AppState {
   investment_goals: InvestmentGoal[];
   /** Alocação ideal por tipo (substituída inteira a cada alteração). */
   investment_targets: InvestmentTarget[];
+  holders: Holder[];
+  events: PlannedEvent[];
 }
 
 /** Alterações devolvidas pela API após uma operação (upsert por id). */
 export type StateChanges = Partial<AppState> & {
   removed_transaction_ids?: string[];
   removed_investment_movement_ids?: string[];
+  removed_event_ids?: string[];
+  removed_holder_ids?: string[];
 };

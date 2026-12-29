@@ -11,6 +11,7 @@ export interface CreditCardPayload {
   bank_id: string | null;
   closing_day: number | null;
   due_day: number | null;
+  holder_id: string | null;
 }
 
 @Injectable({ providedIn: 'root' })

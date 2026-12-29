@@ -29,6 +29,7 @@ import { SettleDialogComponent, SettleDialogResult } from '../../../shared/compo
 import { FinancialEntryType } from '../../../core/models/financial.types';
 import { SkeletonComponent } from '../../../shared/components/skeleton/skeleton.component';
 
+import { AppStore } from '../../../core/repositories/app-store';
 @Component({
   selector: 'app-expenses-page',
   imports: [
@@ -60,6 +61,13 @@ export class ExpensesPage {
   private readonly confirm = inject(ConfirmService);
   private readonly dialog = inject(MatDialog);
   private readonly router = inject(Router);
+  readonly store = inject(AppStore);
+  /** Com o filtro em "Todos", mostra de quem é cada registro. */
+  readonly showHolder = computed(() => this.store.holders().length > 0 && this.store.holderFilter() === 'all');
+  private readonly eventNames = computed(() => new Map(this.store.events().map((e) => [e.id, e.name])));
+  eventName(id: string): string {
+    return this.eventNames().get(id) ?? 'Evento';
+  }
   readonly categories = inject(CategoryService).categories;
   readonly cards = inject(CreditCardService).cards;
 

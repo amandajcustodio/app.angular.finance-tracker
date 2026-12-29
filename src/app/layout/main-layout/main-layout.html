@@ -39,6 +39,10 @@
         <svg lucideArrowLeftRight [size]="18"></svg>
         <span>Movimentações</span>
       </a>
+      <a routerLink="/planning" routerLinkActive="active" (click)="layout.closeMobile()">
+        <svg lucideCalendarRange [size]="18"></svg>
+        <span>Planejamento</span>
+      </a>
 
       <p class="group">Contas</p>
       <a routerLink="/banks" routerLinkActive="active" (click)="layout.closeMobile()">
@@ -55,9 +59,13 @@
         <svg lucideTags [size]="18"></svg>
         <span>Categorias</span>
       </a>
+      <a routerLink="/people" routerLinkActive="active" (click)="layout.closeMobile()">
+        <svg lucideUsers [size]="18"></svg>
+        <span>Pessoas</span>
+      </a>
       <a routerLink="/integrations" routerLinkActive="active" (click)="layout.closeMobile()">
         <svg lucideRefreshCw [size]="18"></svg>
-        <span>Integração bancária</span>
+        <span>Integrações</span>
       </a>
     </nav>
 
@@ -96,6 +104,36 @@
         <svg lucideMenu [size]="18"></svg>
       </button>
       <div class="spacer"></div>
+      @if (store.holders().length) {
+        <button
+          type="button"
+          class="holder-filter"
+          [class.filtered]="store.holderFilter() !== 'all'"
+          [matMenuTriggerFor]="holderMenu"
+          [attr.aria-label]="'Filtrar por pessoa: ' + filterLabel()"
+          matTooltip="Ver dados de"
+        >
+          <svg lucideUsers [size]="16"></svg>
+          <span>{{ filterLabel() }}</span>
+          <svg lucideChevronDown [size]="14"></svg>
+        </button>
+        <mat-menu #holderMenu="matMenu" xPosition="before">
+          <button mat-menu-item type="button" (click)="setFilter('all')">
+            <span class="check">@if (store.holderFilter() === 'all') {<svg lucideCheck [size]="16"></svg>}</span>
+            Todos
+          </button>
+          @for (holder of store.holders(); track holder.id) {
+            <button mat-menu-item type="button" (click)="setFilter(holder.id)">
+              <span class="check">@if (store.holderFilter() === holder.id) {<svg lucideCheck [size]="16"></svg>}</span>
+              {{ holder.name }}
+            </button>
+          }
+          <button mat-menu-item type="button" (click)="setFilter('joint')">
+            <span class="check">@if (store.holderFilter() === 'joint') {<svg lucideCheck [size]="16"></svg>}</span>
+            Conjunta
+          </button>
+        </mat-menu>
+      }
       <app-theme-toggle />
       <button class="avatar-btn" type="button" [matMenuTriggerFor]="userMenu" [attr.aria-label]="'Menu do usuário'">
         <span class="avatar">{{ auth.currentUser()?.name?.charAt(0) }}</span>
