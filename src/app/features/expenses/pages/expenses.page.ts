@@ -28,6 +28,8 @@ import { BrDatePipe } from '../../../core/utils/pipes';
 import { SettleDialogComponent, SettleDialogResult } from '../../../shared/components/settle-dialog/settle-dialog.component';
 import { FinancialEntryType } from '../../../core/models/financial.types';
 import { SkeletonComponent } from '../../../shared/components/skeleton/skeleton.component';
+import { SortHeaderComponent } from '../../../shared/components/sort-header/sort-header.component';
+import { TableSort } from '../../../shared/components/sort-header/table-sort';
 
 import { AppStore } from '../../../core/repositories/app-store';
 @Component({
@@ -50,6 +52,7 @@ import { AppStore } from '../../../core/repositories/app-store';
     InstallmentBadgeComponent,
     BrDatePipe,
     SkeletonComponent,
+    SortHeaderComponent,
     LucideEllipsis,
     LucidePlus,
   ],
@@ -118,9 +121,30 @@ export class ExpensesPage {
     });
   });
 
+  /** Ordenação das colunas (clique no cabeçalho; no celular, pelo seletor). */
+  readonly sort = new TableSort<ExpenseInstallmentView>({
+    name: (v) => v.expense.name,
+    category: (v) => v.category?.name,
+    installment: (v) => v.installment.installment_number,
+    due_date: (v) => v.installment.due_date,
+    amount: (v) => Number(v.installment.amount),
+    card: (v) => v.creditCard?.nickname,
+    status: (v) => this.statusLabel(v),
+  });
+  readonly sortChoice = computed(() => {
+    const s = this.sort.state();
+    return s.key ? `${s.key}:${s.dir}` : '';
+  });
+  chooseSort(value: string): void {
+    const [key, dir] = value.split(':');
+    this.sort.set((key || null) as never, dir === 'desc' ? 'desc' : 'asc');
+    this.page.set(1);
+  }
+  private readonly sorted = computed(() => this.sort.apply(this.filtered()));
+
   readonly paged = computed(() => {
     const start = (this.page() - 1) * PAGE_SIZE;
-    return this.filtered().slice(start, start + PAGE_SIZE);
+    return this.sorted().slice(start, start + PAGE_SIZE);
   });
 
   readonly totalPages = computed(() => Math.max(1, Math.ceil(this.filtered().length / PAGE_SIZE)));

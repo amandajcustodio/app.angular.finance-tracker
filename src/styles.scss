@@ -699,3 +699,9 @@ html.dark .light-only { display: none !important; }
 .holder-filter:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
 .holder-filter.filtered { border-color: var(--text-primary); }
 .holder-filter.filtered svg { color: var(--text-primary); }
+
+/* Ordenação: no celular o cabeçalho da tabela some, então vale o seletor "Ordenar por". */
+.filters .sort-mobile { display: none; }
+@media (max-width: 900px) {
+  .filters .sort-mobile { display: block; }
+}
