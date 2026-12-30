@@ -1,6 +1,7 @@
 <app-page-header title="Despesas" subtitle="Gerencie seus gastos e pagamentos">
   <a mat-flat-button routerLink="/expenses/new"><svg lucidePlus [size]="18"></svg>Nova despesa</a>
 </app-page-header>
+<app-holder-chips />
 
 @if (loading()) {
   <app-skeleton />

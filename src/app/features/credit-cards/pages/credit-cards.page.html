@@ -1,6 +1,7 @@
 <app-page-header title="Cartões" subtitle="Limites, fechamento e vencimento">
   <a mat-flat-button routerLink="/credit-cards/new"><svg lucidePlus [size]="18"></svg>Novo cartão</a>
 </app-page-header>
+<app-holder-chips />
 <div class="toggle">
   <mat-slide-toggle [ngModel]="showInactive()" (ngModelChange)="showInactive.set($event)">Mostrar inativos</mat-slide-toggle>
 </div>

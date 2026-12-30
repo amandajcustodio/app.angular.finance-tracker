@@ -16,9 +16,11 @@ import { maskedCardNumber } from '../../../core/utils/labels';
 import { CreditCard } from '../../../core/models/credit-card.model';
 
 import { AppStore } from '../../../core/repositories/app-store';
+import { HolderChipsComponent } from '../../../shared/components/holder-chips/holder-chips.component';
 @Component({
   selector: 'app-credit-cards-page',
   imports: [
+    HolderChipsComponent,
     LucidePlus,
     RouterLink,
     FormsModule,

@@ -1,7 +1,7 @@
 @if (item(); as item) {
   <app-page-header
     [title]="item.name"
-    [subtitle]="typeLabels[item.type] + (institution() ? ' · ' + institution() : '')"
+    [subtitle]="typeLabels[item.type] + (institution() ? ' · ' + institution() : '') + (store.holders().length ? ' · ' + store.holderName(item.holder_id) : '')"
     [breadcrumbs]="[{ label: 'Investimentos', path: '/investments' }, { label: item.name }]"
   >
     <div class="head-actions">

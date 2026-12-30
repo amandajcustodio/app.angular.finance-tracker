@@ -32,9 +32,11 @@ import { SortHeaderComponent } from '../../../shared/components/sort-header/sort
 import { TableSort } from '../../../shared/components/sort-header/table-sort';
 
 import { AppStore } from '../../../core/repositories/app-store';
+import { HolderChipsComponent } from '../../../shared/components/holder-chips/holder-chips.component';
 @Component({
   selector: 'app-expenses-page',
   imports: [
+    HolderChipsComponent,
     RouterLink,
     FormsModule,
     MatButtonModule,

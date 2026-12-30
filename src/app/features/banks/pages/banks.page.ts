@@ -14,9 +14,11 @@ import { BrlPipe } from '../../../core/utils/pipes';
 import { Bank } from '../../../core/models/bank.model';
 
 import { AppStore } from '../../../core/repositories/app-store';
+import { HolderChipsComponent } from '../../../shared/components/holder-chips/holder-chips.component';
 @Component({
   selector: 'app-banks-page',
   imports: [
+    HolderChipsComponent,
     LucidePlus,
     RouterLink,
     FormsModule,

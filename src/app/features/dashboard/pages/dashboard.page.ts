@@ -30,6 +30,7 @@ import { EventService } from '../../../core/services/event.service';
 import { ChartBlockComponent } from '../../../shared/components/chart-block/chart-block.component';
 import { BrDatePipe, BrlPipe } from '../../../core/utils/pipes';
 import { expenseStatusLabel, INCOME_STATUS_LABELS } from '../../../core/utils/labels';
+import { HolderChipsComponent } from '../../../shared/components/holder-chips/holder-chips.component';
 
 /** Lê uma cor do tema atual (variáveis CSS em styles.scss). */
 const cssVar = (name: string, fallback: string) =>
@@ -38,6 +39,7 @@ const cssVar = (name: string, fallback: string) =>
 @Component({
   selector: 'app-dashboard-page',
   imports: [
+    HolderChipsComponent,
     FormsModule,
     RouterLink,
     MatFormFieldModule,

@@ -34,6 +34,8 @@ import { StatCardComponent } from '../../../shared/components/stat-card/stat-car
 import { StatusBadgeComponent } from '../../../shared/components/status-badge/status-badge.component';
 import { TargetsDialogComponent } from './targets-dialog.component';
 import { UpdateValueDialogComponent } from './update-value-dialog.component';
+import { AppStore } from '../../../core/repositories/app-store';
+import { HolderChipsComponent } from '../../../shared/components/holder-chips/holder-chips.component';
 
 const PALETTE = ['#3d8b6e', '#6b8cae', '#d4a373', '#8aa37a', '#b0a3d4', '#c97878', '#5fa8a0', '#c9a94e', '#9aa58e'];
 const TYPE_ORDER = Object.keys(INVESTMENT_TYPE_LABELS) as InvestmentType[];
@@ -50,6 +52,7 @@ interface InvestmentView {
 @Component({
   selector: 'app-investments-page',
   imports: [
+    HolderChipsComponent,
     DecimalPipe,
     FormsModule,
     RouterLink,
@@ -142,6 +145,9 @@ export class InvestmentsPage {
   private readonly toast = inject(ToastService);
   private readonly theme = inject(ThemeService);
   private readonly router = inject(Router);
+  readonly store = inject(AppStore);
+  /** Com o filtro em "Todos", mostra de quem é cada investimento. */
+  readonly showHolder = computed(() => this.store.holders().length > 0 && this.store.holderFilter() === 'all');
 
   readonly typeLabels = INVESTMENT_TYPE_LABELS;
   readonly showInactive = signal(false);

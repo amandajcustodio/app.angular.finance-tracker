@@ -37,7 +37,21 @@ export class BankService {
   }
 
   updateBank(id: string, data: { name?: string; active?: boolean; holder_id?: string | null }): Observable<Bank> {
-    return this.api.patch<Bank>(`/banks/${id}`, data).pipe(tap((bank) => this.store.apply({ banks: [bank] })));
+    const oldHolder = this.store.rawState().banks.find((b) => b.id === id)?.holder_id ?? null;
+    return this.api.patch<Bank>(`/banks/${id}`, data).pipe(
+      tap((bank) => {
+        // A API leva junto os investimentos do banco que seguiam a pessoa antiga; espelha aqui.
+        const newHolder = bank.holder_id ?? null;
+        const investments =
+          data.holder_id !== undefined && newHolder !== oldHolder
+            ? this.store
+                .rawState()
+                .investments.filter((i) => i.bank_id === id && (i.holder_id ?? null) === oldHolder)
+                .map((i) => ({ ...i, holder_id: newHolder }))
+            : [];
+        this.store.apply({ banks: [bank], investments });
+      }),
+    );
   }
 
   totalBalance(includeInactive = false): number {

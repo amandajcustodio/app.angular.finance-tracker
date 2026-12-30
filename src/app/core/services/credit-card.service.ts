@@ -44,9 +44,23 @@ export class CreditCardService {
     if (invalid) {
       return throwError(() => invalid);
     }
+    const oldHolder = this.store.rawState().credit_cards.find((c) => c.id === id)?.holder_id ?? null;
     return this.api
       .patch<CreditCard>(`/credit-cards/${id}`, { ...payload, nickname: payload.nickname?.trim() })
-      .pipe(tap((card) => this.store.apply({ credit_cards: [card] })));
+      .pipe(
+        tap((card) => {
+          // A API leva junto as compras do cartão que seguiam a pessoa antiga; espelha aqui.
+          const newHolder = card.holder_id ?? null;
+          const expenses =
+            payload.holder_id !== undefined && newHolder !== oldHolder
+              ? this.store
+                  .rawState()
+                  .expenses.filter((e) => e.credit_card_id === id && (e.holder_id ?? null) === oldHolder)
+                  .map((e) => ({ ...e, holder_id: newHolder }))
+              : [];
+          this.store.apply({ credit_cards: [card], expenses });
+        }),
+      );
   }
 
   private validateDays(closing?: number | null, due?: number | null): Error | null {

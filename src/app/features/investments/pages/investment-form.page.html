@@ -29,6 +29,8 @@
     </mat-select>
   </mat-form-field>
 
+  <app-holder-select [control]="form.controls.holder_id" label="Pessoa" hint="De quem é este investimento." />
+
   <app-bank-select label="Banco ou corretora (cadastrado)" [control]="form.controls.bank_id" />
 
   @if (!hasBank()) {
@@ -159,8 +161,6 @@
       <mat-hint>Crie metas na página de planejamento.</mat-hint>
     }
   </mat-form-field>
-
-  <app-holder-select [control]="form.controls.holder_id" label="Titular" />
 
   @if (canBeExempt()) {
     <mat-checkbox class="check span-2" formControlName="tax_exempt">

@@ -1,6 +1,7 @@
 <app-page-header title="Receitas" subtitle="Acompanhe entradas e recebimentos">
   <a mat-flat-button routerLink="/incomes/new"><svg lucidePlus [size]="18"></svg>Nova receita</a>
 </app-page-header>
+<app-holder-chips />
 
 @if (loading()) {
   <app-skeleton />
