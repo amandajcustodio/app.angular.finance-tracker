@@ -260,7 +260,13 @@ export class IntegrationsPage implements OnInit {
         ),
       );
       await this.reloadAccounts();
-      this.toast.success(value === NONE ? 'Conta desvinculada.' : 'Conta vinculada.');
+      if (value === NONE) {
+        this.toast.success('Conta desvinculada.');
+      } else {
+        // Já importa os lançamentos e investimentos, sem esperar a sincronização diária.
+        this.toast.success('Conta vinculada. Buscando os dados…');
+        if (!this.syncing()) await this.sync();
+      }
     } catch (err) {
       this.toast.error((err as Error).message);
     }
