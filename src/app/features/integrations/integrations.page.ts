@@ -279,6 +279,8 @@ export class IntegrationsPage implements OnInit {
       this.lastSummary.set(summary);
       if (summary.errors.length) {
         this.toast.error(summary.errors[0]);
+      } else if (summary.partial) {
+        this.toast.success('Parte do histórico foi importada. Sincronize de novo para continuar.');
       } else {
         this.toast.success('Sincronização concluída.');
       }
