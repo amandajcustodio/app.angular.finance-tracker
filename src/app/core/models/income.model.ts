@@ -14,4 +14,6 @@ export interface Income {
   active: boolean;
   frequency: FinancialFrequency | null;
   notes: string | null;
+  /** Veio do Open Finance (Pluggy). */
+  imported?: boolean;
 }

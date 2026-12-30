@@ -8,6 +8,7 @@ import { FinancialEntryType, FinancialFrequency, InstallmentUpdateScope } from '
 import { ExpenseInstallmentView } from '../models/view-models';
 import { AppStore } from '../repositories/app-store';
 import { isOverdue } from '../utils/date.utils';
+import { importedCategoryId, learnedSiblings } from '../utils/category-rules';
 
 export interface CreateExpensePayload {
   name: string;
@@ -75,9 +76,14 @@ export class ExpenseService {
   }
 
   updateExpense(id: string, payload: UpdateExpensePayload): Observable<Expense> {
-    return this.api
-      .patch<Expense>(`/expenses/${id}`, { ...payload, name: payload.name?.trim() })
-      .pipe(tap((expense) => this.store.apply({ expenses: [expense] })));
+    const before = this.store.rawState().expenses.find((e) => e.id === id);
+    return this.api.patch<Expense>(`/expenses/${id}`, { ...payload, name: payload.name?.trim() }).pipe(
+      tap((expense) => {
+        const s = this.store.rawState();
+        const siblings = learnedSiblings(s.expenses, before, expense, importedCategoryId(s.categories, 'expense'));
+        this.store.apply({ expenses: [expense, ...siblings] });
+      }),
+    );
   }
 
   /** Exclusão lógica: a despesa some das listas e as parcelas pendentes são canceladas. */

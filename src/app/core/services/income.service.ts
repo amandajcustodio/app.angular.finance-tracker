@@ -8,6 +8,7 @@ import { IncomeInstallment } from '../models/income-installment.model';
 import { IncomeInstallmentView } from '../models/view-models';
 import { AppStore } from '../repositories/app-store';
 import { isOverdue } from '../utils/date.utils';
+import { importedCategoryId, learnedSiblings } from '../utils/category-rules';
 
 export interface CreateIncomePayload {
   name: string;
@@ -71,9 +72,14 @@ export class IncomeService {
   }
 
   updateIncome(id: string, payload: UpdateIncomePayload): Observable<Income> {
-    return this.api
-      .patch<Income>(`/incomes/${id}`, { ...payload, name: payload.name?.trim() })
-      .pipe(tap((income) => this.store.apply({ incomes: [income] })));
+    const before = this.store.rawState().incomes.find((i) => i.id === id);
+    return this.api.patch<Income>(`/incomes/${id}`, { ...payload, name: payload.name?.trim() }).pipe(
+      tap((income) => {
+        const s = this.store.rawState();
+        const siblings = learnedSiblings(s.incomes, before, income, importedCategoryId(s.categories, 'income'));
+        this.store.apply({ incomes: [income, ...siblings] });
+      }),
+    );
   }
 
   deleteIncome(id: string): Observable<void> {
