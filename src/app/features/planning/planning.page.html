@@ -2,6 +2,7 @@
   <button mat-stroked-button type="button" (click)="openEvent()"><svg lucideCalendarDays [size]="16"></svg>Novo evento</button>
   <button mat-flat-button type="button" (click)="openGoal(null)"><svg lucidePlus [size]="18"></svg>Nova meta</button>
 </app-page-header>
+<app-holder-chips />
 
 <section class="stats">
   <app-stat-card label="Saldo hoje" [value]="balance()" hint="Contas ativas" tone="primary">

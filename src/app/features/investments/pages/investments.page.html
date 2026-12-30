@@ -4,6 +4,7 @@
     <a mat-flat-button routerLink="/investments/new"><svg lucidePlus [size]="18"></svg>Novo investimento</a>
   </div>
 </app-page-header>
+<app-holder-chips />
 
 @if (!hasAny()) {
   <app-empty-state
@@ -157,6 +158,9 @@
                   <span>
                     <button class="link" type="button" (click)="open(view)">{{ view.item.name }}</button>
                     <span class="type">{{ typeLabels[view.item.type] }}{{ view.rate ? ' · ' + view.rate : '' }}</span>
+                    @if (showHolder()) {
+                      <span class="person-tag">{{ store.holderName(view.item.holder_id) }}</span>
+                    }
                   </span>
                 </td>
                 <td data-label="Instituição">{{ view.institution }}</td>

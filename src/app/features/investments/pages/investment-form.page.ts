@@ -155,6 +155,11 @@ export class InvestmentFormPage implements DirtyComponent {
       if (!this.id && bankId && !this.form.controls.debit_bank_id.value) {
         this.form.controls.debit_bank_id.setValue(bankId);
       }
+      // A pessoa acompanha a do banco, se ainda não foi escolhida à mão.
+      const bank = bankId ? this.store.rawState().banks.find((b) => b.id === bankId) : null;
+      if (bank && !this.form.controls.holder_id.dirty) {
+        this.form.controls.holder_id.setValue(bank.holder_id ?? null);
+      }
     });
   }
 

@@ -10,10 +10,12 @@ import { EmptyStateComponent } from '../../../shared/components/empty-state/empt
 import { MoneyDisplayComponent } from '../../../shared/components/money-display/money-display.component';
 import { BrDatePipe } from '../../../core/utils/pipes';
 import { BankTransactionType } from '../../../core/models/bank-transaction.model';
+import { HolderChipsComponent } from '../../../shared/components/holder-chips/holder-chips.component';
 
 @Component({
   selector: 'app-transactions-page',
   imports: [
+    HolderChipsComponent,
     FormsModule,
     MatFormFieldModule,
     MatSelectModule,

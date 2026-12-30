@@ -1,6 +1,7 @@
 <app-page-header title="Receitas" subtitle="Acompanhe entradas e recebimentos">
   <a mat-flat-button routerLink="/incomes/new"><svg lucidePlus [size]="18"></svg>Nova receita</a>
 </app-page-header>
+<app-holder-chips />
 
 @if (loading()) {
   <app-skeleton />
@@ -27,6 +28,20 @@
         <mat-option value="fixed">Fixa</mat-option>
       </mat-select>
     </mat-form-field>
+    <mat-form-field class="sort-mobile">
+      <mat-label>Ordenar por</mat-label>
+      <mat-select [ngModel]="sortChoice()" (ngModelChange)="chooseSort($event)">
+        <mat-option value="">Padrão</mat-option>
+        <mat-option value="due_date:asc">Vencimento (mais antigo)</mat-option>
+        <mat-option value="due_date:desc">Vencimento (mais recente)</mat-option>
+        <mat-option value="amount:desc">Maior valor</mat-option>
+        <mat-option value="amount:asc">Menor valor</mat-option>
+        <mat-option value="name:asc">Nome (A–Z)</mat-option>
+        <mat-option value="name:desc">Nome (Z–A)</mat-option>
+        <mat-option value="category:asc">Categoria</mat-option>
+        <mat-option value="status:asc">Status</mat-option>
+      </mat-select>
+    </mat-form-field>
   </section>
   <div class="chips">
     @for (chip of ['all', 'pending', 'received', 'overdue', 'canceled']; track chip) {
@@ -45,12 +60,12 @@
         <thead>
           <tr>
             <th><span class="sr-only">Recebido</span></th>
-            <th>Nome</th>
-            <th>Categoria</th>
-            <th>Parcela</th>
-            <th>Vencimento</th>
-            <th>Valor</th>
-            <th>Status</th>
+            <th [attr.aria-sort]="sort.ariaSort('name')"><app-sort-header [sort]="sort" key="name">Nome</app-sort-header></th>
+            <th [attr.aria-sort]="sort.ariaSort('category')"><app-sort-header [sort]="sort" key="category">Categoria</app-sort-header></th>
+            <th [attr.aria-sort]="sort.ariaSort('installment')"><app-sort-header [sort]="sort" key="installment">Parcela</app-sort-header></th>
+            <th [attr.aria-sort]="sort.ariaSort('due_date')"><app-sort-header [sort]="sort" key="due_date">Vencimento</app-sort-header></th>
+            <th [attr.aria-sort]="sort.ariaSort('amount')"><app-sort-header [sort]="sort" key="amount">Valor</app-sort-header></th>
+            <th [attr.aria-sort]="sort.ariaSort('status')"><app-sort-header [sort]="sort" key="status">Status</app-sort-header></th>
             <th>Ações</th>
           </tr>
         </thead>

@@ -50,7 +50,7 @@
         }
         <div class="actions-row summary">
           <button mat-flat-button type="button" [disabled]="syncing()" (click)="sync()">
-            {{ syncing() ? 'Sincronizando...' : 'Sincronizar todas agora' }}
+            {{ syncing() ? 'Sincronizando… pode levar alguns minutos' : 'Sincronizar todas agora' }}
           </button>
           <span class="muted">Sincronização automática diária, às 08h.</span>
         </div>

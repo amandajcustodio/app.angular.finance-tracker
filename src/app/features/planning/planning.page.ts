@@ -35,6 +35,7 @@ import { ChartBlockComponent } from '../../shared/components/chart-block/chart-b
 import { PageHeaderComponent } from '../../shared/components/page-header/page-header.component';
 import { StatCardComponent } from '../../shared/components/stat-card/stat-card.component';
 import { EventDialogComponent, GoalDialogComponent } from './planning-dialogs.component';
+import { HolderChipsComponent } from '../../shared/components/holder-chips/holder-chips.component';
 
 const cssVar = (name: string, fallback: string) =>
   getComputedStyle(document.documentElement).getPropertyValue(name).trim() || fallback;
@@ -42,6 +43,7 @@ const cssVar = (name: string, fallback: string) =>
 @Component({
   selector: 'app-planning-page',
   imports: [
+    HolderChipsComponent,
     DecimalPipe,
     RouterLink,
     MatButtonModule,

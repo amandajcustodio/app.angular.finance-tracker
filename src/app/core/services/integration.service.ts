@@ -1,5 +1,5 @@
 import { inject, Injectable } from '@angular/core';
-import { Observable, switchMap, tap } from 'rxjs';
+import { EMPTY, expand, Observable, reduce, switchMap, tap } from 'rxjs';
 import { ApiService } from '../http/api.service';
 import { AuthService } from './auth.service';
 
@@ -50,7 +50,12 @@ export interface SyncSummary {
   bank_entries?: number;
   investments?: number;
   errors: string[];
+  /** A API parou por tempo antes de importar tudo; chamar de novo continua. */
+  partial?: boolean;
 }
+
+/** Chamadas seguidas quando a importação é grande (histórico de 12 meses). */
+const MAX_SYNC_ROUNDS = 12;
 
 /** Conta Binance (chave somente leitura). A chave e o secret nunca voltam da API. */
 export interface BinanceIntegration {
@@ -112,9 +117,26 @@ export class IntegrationService {
       .pipe(switchMap(() => this.auth.loadData()));
   }
 
+  /** Sincroniza; se a API avisar que parou no meio (partial), continua até terminar. */
   sync(): Observable<SyncSummary> {
+    const round = () => this.api.post<SyncSummary>('/integrations/pluggy/sync');
+    const empty: SyncSummary = { accounts: 0, imported: 0, reconciled: 0, card_expenses: 0, bank_entries: 0, investments: 0, errors: [] };
     let summary: SyncSummary;
-    return this.api.post<SyncSummary>('/integrations/pluggy/sync').pipe(
+    return round().pipe(
+      expand((s, i) => (s.partial && !s.errors.length && i < MAX_SYNC_ROUNDS - 1 ? round() : EMPTY)),
+      reduce<SyncSummary, SyncSummary>(
+        (acc, s) => ({
+          accounts: s.accounts,
+          imported: acc.imported + s.imported,
+          reconciled: acc.reconciled + s.reconciled,
+          card_expenses: acc.card_expenses + s.card_expenses,
+          bank_entries: (acc.bank_entries ?? 0) + (s.bank_entries ?? 0),
+          investments: (acc.investments ?? 0) + (s.investments ?? 0),
+          errors: s.errors,
+          partial: s.partial,
+        }),
+        empty,
+      ),
       tap((s) => (summary = s)),
       switchMap(() => this.auth.loadData()),
       switchMap(async () => summary),
