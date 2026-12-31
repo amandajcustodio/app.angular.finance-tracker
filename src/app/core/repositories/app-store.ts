@@ -167,9 +167,15 @@ export class AppStore {
       categories: upsert(s.categories, changes.categories),
       credit_cards: upsert(s.credit_cards, changes.credit_cards),
       expenses: upsert(s.expenses, changes.expenses),
-      expense_installments: upsert(s.expense_installments, changes.expense_installments),
+      expense_installments: without(
+        upsert(s.expense_installments, changes.expense_installments),
+        changes.removed_expense_installment_ids,
+      ),
       incomes: upsert(s.incomes, changes.incomes),
-      income_installments: upsert(s.income_installments, changes.income_installments),
+      income_installments: without(
+        upsert(s.income_installments, changes.income_installments),
+        changes.removed_income_installment_ids,
+      ),
       bank_transactions: without(upsert(s.bank_transactions, changes.bank_transactions), changes.removed_transaction_ids),
       investments: upsert(s.investments, changes.investments),
       investment_movements: without(

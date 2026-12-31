@@ -18,6 +18,8 @@ export interface CreateExpensePayload {
   first_due_date: string;
   installment_count: number;
   frequency: FinancialFrequency | null;
+  /** Só para fixas: último vencimento (inclusive). Sem data → 24 ocorrências. */
+  end_date?: string | null;
   credit_card_id: string | null;
   notes: string | null;
   holder_id: string | null;
@@ -73,6 +75,14 @@ export class ExpenseService {
         tap((r) => this.store.apply({ expenses: [r.expense], expense_installments: r.installments })),
         map((r) => r.expense),
       );
+  }
+
+  /** Muda até quando vai uma despesa fixa (pendentes depois da data somem; as que faltam são criadas). */
+  setEndDate(id: string, endDate: string): Observable<void> {
+    return this.api.put<StateChanges>(`/expenses/${id}/end-date`, { end_date: endDate }).pipe(
+      tap((changes) => this.store.apply(changes)),
+      map(() => undefined),
+    );
   }
 
   updateExpense(id: string, payload: UpdateExpensePayload): Observable<Expense> {

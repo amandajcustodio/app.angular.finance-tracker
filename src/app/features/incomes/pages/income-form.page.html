@@ -46,6 +46,22 @@
       </mat-select>
     </mat-form-field>
   }
+
+  @if (showEndDate()) {
+    <mat-form-field>
+      <mat-label>Até quando</mat-label>
+      <input matInput [matDatepicker]="endPicker" formControlName="end_date" [min]="isEdit ? null : form.controls.first_due_date.value" />
+      <mat-datepicker-toggle matIconSuffix [for]="endPicker" />
+      <mat-datepicker #endPicker />
+      <mat-hint>
+        @if (isEdit) {
+          Último vencimento. Pendentes depois dele são removidos; os que faltam são criados.
+        } @else {
+          Último vencimento, ex.: fim do débito automático. Vazio = repete 24 vezes.
+        }
+      </mat-hint>
+    </mat-form-field>
+  }
   <app-holder-select [control]="form.controls.holder_id" />
 
   <mat-form-field class="span-2">

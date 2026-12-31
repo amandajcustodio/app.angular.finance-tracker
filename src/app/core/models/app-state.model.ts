@@ -38,6 +38,8 @@ export interface AppState {
 /** Alterações devolvidas pela API após uma operação (upsert por id). */
 export type StateChanges = Partial<AppState> & {
   removed_transaction_ids?: string[];
+  removed_expense_installment_ids?: string[];
+  removed_income_installment_ids?: string[];
   removed_investment_movement_ids?: string[];
   removed_event_ids?: string[];
   removed_holder_ids?: string[];
