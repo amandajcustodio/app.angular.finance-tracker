@@ -28,7 +28,7 @@
   <div class="card-header">
     <div>
       <h2>Previsão de saldo</h2>
-      <p class="sub">Saldo atual + receitas − despesas pendentes (cartão e eventos inclusos) mês a mês.</p>
+      <p class="sub">Saldo atual + receitas − despesas pendentes (cartão e eventos inclusos) mês a mês. Salário e outras receitas recorrentes do banco entram pela média do histórico (≈).</p>
     </div>
     <mat-slide-toggle [checked]="planning.includeGoals()" (change)="planning.includeGoals.set($event.checked)">
       Descontar aportes das metas
@@ -57,7 +57,16 @@
         @for (m of forecast(); track m.key) {
           <tr [class.neg]="m.closing < 0">
             <td data-label="Mês">{{ monthLabel(m.key) }}</td>
-            <td data-label="Entradas" class="r num in">{{ m.incomes | brl }}</td>
+            <td
+              data-label="Entradas"
+              class="r num in"
+              [attr.title]="m.estimated ? (m.estimated | brl) + ' estimados pelo histórico de receitas recorrentes' : null"
+            >
+              @if (m.estimated) {
+                <span class="approx" aria-hidden="true">≈</span>
+              }
+              {{ m.incomes | brl }}
+            </td>
             <td data-label="Despesas" class="r num">{{ m.expenses | brl }}</td>
             <td data-label="Eventos" class="r num">{{ m.events | brl }}</td>
             <td data-label="Metas" class="r num">{{ m.goals | brl }}</td>
