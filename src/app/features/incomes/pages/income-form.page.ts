@@ -13,7 +13,7 @@ import { ToastService } from '../../../core/services/toast.service';
 import { CategorySelectComponent } from '../../../shared/components/category-select/category-select.component';
 import { PageHeaderComponent } from '../../../shared/components/page-header/page-header.component';
 import { FinancialEntryType, FinancialFrequency } from '../../../core/models/financial.types';
-import { fromJsDate, toDateOnlyString, todayDate } from '../../../core/utils/date.utils';
+import { addMonthsKeepingDay, fromJsDate, frequencyToMonths, toDateOnlyString, todayDate } from '../../../core/utils/date.utils';
 import { DirtyComponent } from '../../../core/guards/unsaved-changes.guard';
 import { AppStore } from '../../../core/repositories/app-store';
 import { HolderSelectComponent } from '../../../shared/components/holder-select/holder-select.component';
@@ -67,7 +67,7 @@ export class IncomeFormPage implements DirtyComponent {
   /** Último vencimento atual da fixa em edição (AAAA-MM-DD). */
   private originalEnd: string | null = null;
   private originalType: FinancialEntryType | null = null;
-  readonly showEndDate = () => this.showFrequency() && (!this.isEdit || this.originalType === 'fixed');
+  readonly showEndDate = () => this.showFrequency();
 
   constructor() {
     if (this.isEdit && this.editId) {
@@ -87,13 +87,13 @@ export class IncomeFormPage implements DirtyComponent {
         this.form.controls.first_due_date.disable();
         this.form.controls.installment_count.disable();
         this.originalType = income.type;
-        if (income.type === 'fixed') {
+        {
           const last = this.store
             .rawState()
             .income_installments.filter((p) => p.income_id === income.id && p.status !== 'canceled')
             .reduce<string | null>((max, p) => (!max || p.due_date > max ? p.due_date : max), null);
           this.originalEnd = last;
-          if (last) {
+          if (last && income.type === 'fixed') {
             const [y, m, d] = last.split('-').map(Number);
             this.form.controls.end_date.setValue(new Date(y, m - 1, d));
           }
@@ -125,8 +125,14 @@ export class IncomeFormPage implements DirtyComponent {
         })
         .pipe(
           switchMap(() => {
-            const end = raw.end_date ? toDateOnlyString(fromJsDate(raw.end_date)) : null;
-            return this.originalType === 'fixed' && raw.type === 'fixed' && end && end !== this.originalEnd
+            // Virou fixa sem data final: repete 24 vezes a partir do vencimento atual, como na criação.
+            const converting = this.originalType !== 'fixed' && raw.type === 'fixed';
+            const end = raw.end_date
+              ? toDateOnlyString(fromJsDate(raw.end_date))
+              : converting && this.originalEnd
+                ? addMonthsKeepingDay(this.originalEnd, 23 * frequencyToMonths(raw.frequency ?? 'monthly'))
+                : null;
+            return raw.type === 'fixed' && end && end !== this.originalEnd
               ? this.incomeService.setEndDate(this.editId!, end)
               : of(undefined);
           }),

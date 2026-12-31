@@ -14,7 +14,7 @@ import { CategorySelectComponent } from '../../../shared/components/category-sel
 import { PageHeaderComponent } from '../../../shared/components/page-header/page-header.component';
 import { CreditCardService } from '../../../core/services/credit-card.service';
 import { FinancialEntryType, FinancialFrequency } from '../../../core/models/financial.types';
-import { fromJsDate, toDateOnlyString, todayDate } from '../../../core/utils/date.utils';
+import { addMonthsKeepingDay, fromJsDate, frequencyToMonths, toDateOnlyString, todayDate } from '../../../core/utils/date.utils';
 import { DirtyComponent } from '../../../core/guards/unsaved-changes.guard';
 import { AppStore } from '../../../core/repositories/app-store';
 import { HolderSelectComponent } from '../../../shared/components/holder-select/holder-select.component';
@@ -85,7 +85,7 @@ export class ExpenseFormPage implements DirtyComponent {
   /** Último vencimento atual da fixa em edição (AAAA-MM-DD). */
   private originalEnd: string | null = null;
   private originalType: FinancialEntryType | null = null;
-  readonly showEndDate = () => this.showFrequency() && (!this.isEdit || this.originalType === 'fixed');
+  readonly showEndDate = () => this.showFrequency();
 
   constructor() {
     this.form.controls.type.valueChanges.subscribe((type) => {
@@ -129,13 +129,13 @@ export class ExpenseFormPage implements DirtyComponent {
         this.form.controls.first_due_date.disable();
         this.form.controls.installment_count.disable();
         this.originalType = expense.type;
-        if (expense.type === 'fixed') {
+        {
           const last = this.store
             .rawState()
             .expense_installments.filter((p) => p.expense_id === expense.id && p.status !== 'canceled')
             .reduce<string | null>((max, p) => (!max || p.due_date > max ? p.due_date : max), null);
           this.originalEnd = last;
-          if (last) {
+          if (last && expense.type === 'fixed') {
             const [y, m, d] = last.split('-').map(Number);
             this.form.controls.end_date.setValue(new Date(y, m - 1, d));
           }
@@ -169,8 +169,14 @@ export class ExpenseFormPage implements DirtyComponent {
         })
         .pipe(
           switchMap(() => {
-            const end = raw.end_date ? toDateOnlyString(fromJsDate(raw.end_date)) : null;
-            return this.originalType === 'fixed' && raw.type === 'fixed' && end && end !== this.originalEnd
+            // Virou fixa sem data final: repete 24 vezes a partir do vencimento atual, como na criação.
+            const converting = this.originalType !== 'fixed' && raw.type === 'fixed';
+            const end = raw.end_date
+              ? toDateOnlyString(fromJsDate(raw.end_date))
+              : converting && this.originalEnd
+                ? addMonthsKeepingDay(this.originalEnd, 23 * frequencyToMonths(raw.frequency ?? 'monthly'))
+                : null;
+            return raw.type === 'fixed' && end && end !== this.originalEnd
               ? this.expenseService.setEndDate(this.editId!, end)
               : of(undefined);
           }),

@@ -14,14 +14,14 @@ export interface RecurringIncomeSource {
   name: string;
   holder_id: string | null;
   category_id: string;
-  /** Valor mensal estimado (mediana dos meses completos com recebimento). */
+  /** Valor mensal estimado: o maior total mensal entre os últimos meses completos. */
   monthly: number;
   /** Recebido por mês (AAAA-MM), para descontar o que já entrou no mês corrente. */
   byMonth: Map<string, number>;
 }
 
-/** Meses completos olhados para a estimativa. */
-const HISTORY_MONTHS = 12;
+/** Meses completos olhados para a estimativa (o maior deles vira a previsão). */
+const HISTORY_MONTHS = 3;
 /** Precisa aparecer em pelo menos 3 dos últimos 4 meses completos para ser recorrente. */
 const RECENT_MONTHS = 4;
 const MIN_RECENT_HITS = 3;
@@ -36,12 +36,6 @@ export function shiftMonth(month: string, delta: number): string {
   return `${Math.floor(index / 12)}-${String((index % 12) + 1).padStart(2, '0')}`;
 }
 
-function median(values: number[]): number {
-  const sorted = [...values].sort((a, b) => a - b);
-  const mid = Math.floor(sorted.length / 2);
-  const value = sorted.length % 2 ? sorted[mid] : (sorted[mid - 1] + sorted[mid]) / 2;
-  return Math.round(value * 100) / 100;
-}
 
 export function recurringIncomeSources(
   state: { incomes: Income[]; income_installments: IncomeInstallment[]; categories: Category[] },
@@ -49,7 +43,8 @@ export function recurringIncomeSources(
 ): RecurringIncomeSource[] {
   const importedId = importedCategoryId(state.categories, 'income');
   const current = monthKeyOf(today);
-  const oldest = shiftMonth(current, -HISTORY_MONTHS);
+  // Histórico de recorrência (4 meses) e de valor (3 meses): busca o mais longo dos dois.
+  const oldest = shiftMonth(current, -Math.max(HISTORY_MONTHS, RECENT_MONTHS));
   const groups = new Map<string, RecurringIncomeSource>();
   const sourceOf = new Map<string, RecurringIncomeSource>();
   for (const income of state.incomes) {
@@ -78,7 +73,8 @@ export function recurringIncomeSources(
     const recentFrom = shiftMonth(current, -RECENT_MONTHS);
     const hits = complete.filter(([m]) => m >= recentFrom).length;
     if (hits < MIN_RECENT_HITS) continue;
-    group.monthly = median(complete.map(([, v]) => v));
+    const valueFrom = shiftMonth(current, -HISTORY_MONTHS);
+    group.monthly = Math.max(0, ...complete.filter(([m]) => m >= valueFrom).map(([, v]) => v));
     if (group.monthly > 0) result.push(group);
   }
   return result;
