@@ -1,5 +1,11 @@
 import { computed, inject, Injectable, signal } from '@angular/core';
-import { addMonthsKeepingDay, endOfMonth, fromJsDate, isDateInRange, startOfMonth, todayDate } from '../utils/date.utils';
+import { addMonthsKeepingDay, endOfMonth, fromJsDate, isDateInRange, startOfMonth, todayDate, todayIsoDate } from '../utils/date.utils';
+import {
+  expectedRecurringIncome,
+  manualPendingKeys,
+  recurringIncomeSources,
+  shiftMonth,
+} from '../utils/income-forecast';
 import { addMoney, subtractMoney } from '../utils/money.utils';
 import { BankService } from './bank.service';
 import { ExpenseService } from './expense.service';
@@ -54,15 +60,34 @@ export class DashboardService {
 
   readonly currentBalance = computed(() => this.banks.totalBalance());
 
+  /** Receitas recorrentes importadas (ex.: salário) que ainda devem entrar, por mês (AAAA-MM). */
+  private readonly recurring = computed(() => {
+    const state = this.store.state();
+    const today = todayIsoDate();
+    const sources = recurringIncomeSources(state, today);
+    const manual = manualPendingKeys(state);
+    return (month: string) => expectedRecurringIncome(sources, month, today, manual);
+  });
+
+  /** Estimativa de receitas recorrentes (ex.: salário) dentro do período. */
+  readonly expectedRecurring = computed(() => {
+    const { start, end } = this.range();
+    const forMonth = this.recurring();
+    return monthsBetween(start, end).reduce((sum, month) => addMoney(sum, forMonth(month)), 0);
+  });
+
   readonly pendingIncome = computed(() =>
-    this.incomes
-      .installmentViews()
-      .filter(
-        (view) =>
-          view.installment.status === 'pending' &&
-          isDateInRange(view.installment.due_date, this.range().start, this.range().end),
-      )
-      .reduce((sum, view) => addMoney(sum, view.installment.amount), 0),
+    addMoney(
+      this.incomes
+        .installmentViews()
+        .filter(
+          (view) =>
+            view.installment.status === 'pending' &&
+            isDateInRange(view.installment.due_date, this.range().start, this.range().end),
+        )
+        .reduce((sum, view) => addMoney(sum, view.installment.amount), 0),
+      this.expectedRecurring(),
+    ),
   );
 
   readonly pendingExpenses = computed(() =>
@@ -89,13 +114,17 @@ export class DashboardService {
     }
     const expenseHolder = new Map(s.expenses.filter((e) => e.active).map((e) => [e.id, e.holder_id ?? null]));
     const incomeHolder = new Map(s.incomes.filter((i) => i.active).map((i) => [i.id, i.holder_id ?? null]));
+    const today = todayIsoDate();
+    const sources = recurringIncomeSources(s, today);
+    const manual = manualPendingKeys(s);
+    const months = monthsBetween(start, end);
     const keys: { id: string | null; name: string }[] = [...holders.map((h) => ({ id: h.id, name: h.name })), { id: null, name: 'Conjunta' }];
     return keys
       .map(({ id, name }) => {
         const balance = s.banks
           .filter((b) => b.active && (b.holder_id ?? null) === id)
           .reduce((sum, b) => addMoney(sum, b.current_balance), 0);
-        const pendingIncome = s.income_installments
+        const pendingIncomeBase = s.income_installments
           .filter(
             (p) =>
               p.status === 'pending' &&
@@ -104,6 +133,9 @@ export class DashboardService {
               isDateInRange(p.due_date, start, end),
           )
           .reduce((sum, p) => addMoney(sum, p.amount), 0);
+        const own = sources.filter((src) => src.holder_id === id);
+        const expected = months.reduce((sum, m) => addMoney(sum, expectedRecurringIncome(own, m, today, manual)), 0);
+        const pendingIncome = addMoney(pendingIncomeBase, expected);
         const pendingExpenses = s.expense_installments
           .filter(
             (p) =>
@@ -179,7 +211,7 @@ export class DashboardService {
             view.installment.status !== 'canceled' &&
             isDateInRange(view.installment.due_date, start, finish),
         )
-        .reduce((sum, view) => addMoney(sum, view.installment.amount), 0);
+        .reduce((sum, view) => addMoney(sum, view.installment.amount), this.recurring()(cursor));
       const expense = this.expenses
         .installmentViews()
         .filter(
@@ -251,6 +283,13 @@ export class DashboardService {
     const months = preset === '3_months' ? 2 : preset === '6_months' ? 5 : 11;
     return { start, end: endOfMonth(fromJsDate(new Date(today.year, today.month - 1 + months, 1))) };
   }
+}
+
+/** Meses (AAAA-MM) que o intervalo toca. */
+function monthsBetween(start: string, end: string): string[] {
+  const months: string[] = [];
+  for (let m = start.slice(0, 7); m <= end.slice(0, 7); m = shiftMonth(m, 1)) months.push(m);
+  return months;
 }
 
 function monthLabel(month: number): string {

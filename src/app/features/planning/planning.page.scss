@@ -20,6 +20,7 @@
 .forecast-table { margin-top: var(--space-5); }
 .forecast-table .r { text-align: right; }
 .forecast-table .in { color: var(--success); }
+.forecast-table .approx { margin-right: 2px; opacity: .7; }
 .forecast-table .strong { font-weight: 600; }
 .forecast-table tr.neg td { color: var(--danger); }
 

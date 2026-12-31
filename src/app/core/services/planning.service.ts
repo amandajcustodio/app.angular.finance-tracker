@@ -3,6 +3,7 @@ import { AppStore } from '../repositories/app-store';
 import { todayIsoDate } from '../utils/date.utils';
 import { addMoney, subtractMoney } from '../utils/money.utils';
 import { monthStart } from '../utils/planning.utils';
+import { expectedRecurringIncome, manualPendingKeys, recurringIncomeSources } from '../utils/income-forecast';
 import { BankService } from './bank.service';
 import { InvestmentService } from './investment.service';
 
@@ -11,6 +12,8 @@ export interface ForecastMonth {
   key: string;
   opening: number;
   incomes: number;
+  /** Parte de `incomes` estimada a partir das receitas recorrentes importadas (ex.: salário). */
+  estimated: number;
   /** Despesas pendentes que não são de eventos (inclui faturas de cartão). */
   expenses: number;
   /** Despesas pendentes ligadas a eventos. */
@@ -25,7 +28,8 @@ export const FORECAST_MONTHS = 12;
 /**
  * Previsão de saldo mês a mês: parte do saldo atual das contas e aplica o que está
  * pendente (receitas, despesas, gastos de eventos e compras no cartão, que são despesas
- * com vencimento na fatura) e, opcionalmente, os aportes mensais planejados nas metas.
+ * com vencimento na fatura), as receitas recorrentes estimadas (ex.: salário importado do banco)
+ * e, opcionalmente, os aportes mensais planejados nas metas.
  * Pendências atrasadas entram no mês atual. Segue o filtro de pessoa da barra superior.
  */
 @Injectable({ providedIn: 'root' })
@@ -48,6 +52,8 @@ export class PlanningService {
     const pendingIncomes = state.income_installments.filter(
       (p) => p.status === 'pending' && activeIncomes.has(p.income_id),
     );
+    const sources = recurringIncomeSources(state, today);
+    const manual = manualPendingKeys(state);
     const goals = this.includeGoals()
       ? this.investments.goalProgress().filter((g) => g.missing > 0 && (g.goal.monthly_contribution ?? 0) > 0)
       : [];
@@ -59,7 +65,10 @@ export class PlanningService {
       const next = monthStart(today, i + 1);
       // Mês atual também recebe o que ficou para trás (atrasado).
       const inMonth = (due: string) => (i === 0 ? due < next : due >= key && due < next);
-      const incomes = pendingIncomes.filter((p) => inMonth(p.due_date)).reduce((s, p) => addMoney(s, p.amount), 0);
+      const estimated = expectedRecurringIncome(sources, key.slice(0, 7), today, manual);
+      const incomes = pendingIncomes
+        .filter((p) => inMonth(p.due_date))
+        .reduce((s, p) => addMoney(s, p.amount), estimated);
       let expenses = 0;
       let events = 0;
       for (const p of pendingExpenses) {
@@ -71,7 +80,7 @@ export class PlanningService {
         .filter((g) => g.monthsToReach === null || i < g.monthsToReach)
         .reduce((s, g) => addMoney(s, g.goal.monthly_contribution ?? 0), 0);
       const closing = subtractMoney(addMoney(opening, incomes), addMoney(addMoney(expenses, events), goalTotal));
-      months.push({ key, opening, incomes, expenses, events, goals: goalTotal, closing });
+      months.push({ key, opening, incomes, estimated, expenses, events, goals: goalTotal, closing });
       opening = closing;
     }
     return months;

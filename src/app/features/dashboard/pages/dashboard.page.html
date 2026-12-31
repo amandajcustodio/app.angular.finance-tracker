@@ -24,7 +24,12 @@
   <app-stat-card label="Saldo atual" [value]="dashboard.currentBalance()" hint="Somatório das contas ativas" tone="primary">
     <svg lucideWallet [size]="18"></svg>
   </app-stat-card>
-  <app-stat-card label="Receitas previstas" [value]="dashboard.pendingIncome()" hint="Pendentes no período" tone="success">
+  <app-stat-card
+    label="Receitas previstas"
+    [value]="dashboard.pendingIncome()"
+    [hint]="dashboard.expectedRecurring() ? 'Inclui ' + (dashboard.expectedRecurring() | brl) + ' de salário e recorrentes estimados' : 'Pendentes no período'"
+    tone="success"
+  >
     <svg lucideTrendingUp [size]="18"></svg>
   </app-stat-card>
   <app-stat-card label="Despesas previstas" [value]="dashboard.pendingExpenses()" hint="Pendentes no período" tone="danger">
