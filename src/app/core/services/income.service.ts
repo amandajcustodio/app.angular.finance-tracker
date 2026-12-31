@@ -18,6 +18,8 @@ export interface CreateIncomePayload {
   first_due_date: string;
   installment_count: number;
   frequency: FinancialFrequency | null;
+  /** Só para fixas: último vencimento (inclusive). Sem data → 24 ocorrências. */
+  end_date?: string | null;
   notes: string | null;
   holder_id: string | null;
 }
@@ -69,6 +71,14 @@ export class IncomeService {
         tap((r) => this.store.apply({ incomes: [r.income], income_installments: r.installments })),
         map((r) => r.income),
       );
+  }
+
+  /** Muda até quando vai uma receita fixa (pendentes depois da data somem; as que faltam são criadas). */
+  setEndDate(id: string, endDate: string): Observable<void> {
+    return this.api.put<StateChanges>(`/incomes/${id}/end-date`, { end_date: endDate }).pipe(
+      tap((changes) => this.store.apply(changes)),
+      map(() => undefined),
+    );
   }
 
   updateIncome(id: string, payload: UpdateIncomePayload): Observable<Income> {

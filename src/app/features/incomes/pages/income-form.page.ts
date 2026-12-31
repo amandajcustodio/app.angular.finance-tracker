@@ -1,5 +1,6 @@
 import { Component, inject, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
+import { of, switchMap } from 'rxjs';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { MatButtonModule } from '@angular/material/button';
@@ -52,6 +53,8 @@ export class IncomeFormPage implements DirtyComponent {
     first_due_date: [new Date(todayDate().year, todayDate().month - 1, todayDate().day), Validators.required],
     installment_count: [1, [Validators.required, Validators.min(1)]],
     frequency: this.fb.control<FinancialFrequency | null>('monthly'),
+    /** Fixa: último vencimento. Vazio = repete por 24 ocorrências. */
+    end_date: this.fb.control<Date | null>(null),
     holder_id: this.fb.control<string | null>(this.store.defaultHolderId()),
     notes: [''],
   });
@@ -61,6 +64,10 @@ export class IncomeFormPage implements DirtyComponent {
   });
   readonly showInstallments = () => this.typeValue() === 'installment';
   readonly showFrequency = () => this.typeValue() === 'fixed';
+  /** Último vencimento atual da fixa em edição (AAAA-MM-DD). */
+  private originalEnd: string | null = null;
+  private originalType: FinancialEntryType | null = null;
+  readonly showEndDate = () => this.showFrequency() && (!this.isEdit || this.originalType === 'fixed');
 
   constructor() {
     if (this.isEdit && this.editId) {
@@ -79,6 +86,18 @@ export class IncomeFormPage implements DirtyComponent {
         this.form.controls.total_amount.disable();
         this.form.controls.first_due_date.disable();
         this.form.controls.installment_count.disable();
+        this.originalType = income.type;
+        if (income.type === 'fixed') {
+          const last = this.store
+            .rawState()
+            .income_installments.filter((p) => p.income_id === income.id && p.status !== 'canceled')
+            .reduce<string | null>((max, p) => (!max || p.due_date > max ? p.due_date : max), null);
+          this.originalEnd = last;
+          if (last) {
+            const [y, m, d] = last.split('-').map(Number);
+            this.form.controls.end_date.setValue(new Date(y, m - 1, d));
+          }
+        }
       }
     }
   }
@@ -104,6 +123,14 @@ export class IncomeFormPage implements DirtyComponent {
           holder_id: raw.holder_id,
           notes: raw.notes || null,
         })
+        .pipe(
+          switchMap(() => {
+            const end = raw.end_date ? toDateOnlyString(fromJsDate(raw.end_date)) : null;
+            return this.originalType === 'fixed' && raw.type === 'fixed' && end && end !== this.originalEnd
+              ? this.incomeService.setEndDate(this.editId!, end)
+              : of(undefined);
+          }),
+        )
         .subscribe({
           next: () => {
             this.form.markAsPristine();
@@ -126,6 +153,7 @@ export class IncomeFormPage implements DirtyComponent {
         first_due_date: toDateOnlyString(fromJsDate(raw.first_due_date)),
         installment_count: raw.installment_count,
         frequency: raw.type === 'fixed' ? (raw.frequency ?? 'monthly') : raw.frequency,
+        end_date: raw.type === 'fixed' && raw.end_date ? toDateOnlyString(fromJsDate(raw.end_date)) : null,
         holder_id: raw.holder_id,
         notes: raw.notes || null,
       })
