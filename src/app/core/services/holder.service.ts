@@ -5,6 +5,13 @@ import { Holder } from '../models/planning.model';
 import { AppStore } from '../repositories/app-store';
 import { AuthService } from './auth.service';
 
+export interface HolderPayload {
+  name: string;
+  /** Salário mensal esperado; nulo = estimar pelo histórico. */
+  monthly_salary: number | null;
+  receives_13th: boolean;
+}
+
 /** Pessoas da família (titulares de contas, cartões e lançamentos). */
 @Injectable({ providedIn: 'root' })
 export class HolderService {
@@ -14,15 +21,15 @@ export class HolderService {
 
   readonly holders = this.store.holders;
 
-  create(name: string): Observable<Holder> {
+  create(payload: HolderPayload): Observable<Holder> {
     return this.api
-      .post<Holder>('/holders', { name: name.trim() })
+      .post<Holder>('/holders', { ...payload, name: payload.name.trim() })
       .pipe(tap((holder) => this.store.apply({ holders: [holder] })));
   }
 
-  rename(id: string, name: string): Observable<Holder> {
+  update(id: string, payload: HolderPayload): Observable<Holder> {
     return this.api
-      .patch<Holder>(`/holders/${id}`, { name: name.trim() })
+      .patch<Holder>(`/holders/${id}`, { ...payload, name: payload.name.trim() })
       .pipe(tap((holder) => this.store.apply({ holders: [holder] })));
   }
 
